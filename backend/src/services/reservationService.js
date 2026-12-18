@@ -462,6 +462,10 @@ export async function confirmPhysicalStock(user, idOrCode, payload) {
 
   const now = new Date();
   const confirmed = Boolean(payload.isAvailable) && payload.confirmedAvailableQuantity > 0;
+  const discrepancyDetected =
+    Boolean(payload.discrepancyReported) ||
+    !payload.isAvailable ||
+    payload.confirmedAvailableQuantity < existing.requestedQuantity;
 
   const updated = await Reservation.findOneAndUpdate(
     { _id: existing._id, status: 'pending' },
@@ -473,7 +477,7 @@ export async function confirmPhysicalStock(user, idOrCode, payload) {
           confirmedAvailableQuantity: payload.confirmedAvailableQuantity,
           confirmedBy: user._id,
           confirmedAt: now,
-          discrepancyReported: Boolean(payload.discrepancyReported),
+          discrepancyReported: discrepancyDetected,
           discrepancyNotes: payload.discrepancyNotes || '',
           notes: payload.notes || '',
         },

@@ -1,0 +1,531 @@
+{
+  "info": {
+    "name": "Tether Complete API Collection (Phases 1-7)",
+    "description": "Consolidated Postman collection covering Authentication, Organizations, Inventory, Emergency Requests, AI Identification, Matching, Supplier Discovery, Reservations, Replacement-Backed Lending, Production Restoration, Timeline, Notifications, and Dashboard APIs. Configure credentials in collection variables before running; no real credentials are embedded.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "borrowerEmail", "value": "factorya@vidarbhacnc.demo.local" },
+    { "key": "borrowerPassword", "value": "" },
+    { "key": "supplierEmail", "value": "factoryb@nagpurauto.demo.local" },
+    { "key": "supplierPassword", "value": "" },
+    { "key": "borrowerToken", "value": "" },
+    { "key": "supplierToken", "value": "" },
+    { "key": "borrowerOrgId", "value": "" },
+    { "key": "supplierOrgId", "value": "" },
+    { "key": "inventoryItemId", "value": "" },
+    { "key": "emergencyRequestId", "value": "" },
+    { "key": "matchResultId", "value": "" },
+    { "key": "reservationId", "value": "" },
+    { "key": "agreementId", "value": "" },
+    { "key": "deliveryId", "value": "" },
+    { "key": "notificationId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0. Health & Readiness",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        },
+        {
+          "name": "GET /health/readiness",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health/readiness" }
+        }
+      ]
+    },
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Login Borrower (Factory A)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j?.data?.token) pm.collectionVariables.set('borrowerToken', j.data.token);",
+                  "const org = j?.data?.user?.organizationId;",
+                  "if (org) pm.collectionVariables.set('borrowerOrgId', org._id || org);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{borrowerEmail}}\",\n  \"password\": \"{{borrowerPassword}}\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login Supplier (Factory B)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j?.data?.token) pm.collectionVariables.set('supplierToken', j.data.token);",
+                  "const org = j?.data?.user?.organizationId;",
+                  "if (org) pm.collectionVariables.set('supplierOrgId', org._id || org);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{supplierEmail}}\",\n  \"password\": \"{{supplierPassword}}\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "GET Current User (/api/auth/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{borrowerToken}}" }],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Organizations",
+      "item": [
+        {
+          "name": "List Organizations",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/organizations" }
+        },
+        {
+          "name": "Get Borrower Reliability",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{supplierToken}}" }],
+            "url": "{{baseUrl}}/api/organizations/{{borrowerOrgId}}/reliability"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Inventory Management",
+      "item": [
+        {
+          "name": "List Supplier Inventory",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{supplierToken}}" }],
+            "url": "{{baseUrl}}/api/inventory?search=6205&category=Bearing"
+          }
+        },
+        {
+          "name": "Create Inventory Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{supplierToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"partName\": \"Deep Groove Ball Bearing 6205-2RS1\",\n  \"partNumber\": \"6205-2RS1\",\n  \"manufacturer\": \"SKF\",\n  \"category\": \"Bearing\",\n  \"quantity\": 5,\n  \"price\": 850,\n  \"estimatedValue\": 850,\n  \"minimumSafetyStock\": 2,\n  \"specifications\": { \"innerDiameter\": \"25 mm\", \"outerDiameter\": \"52 mm\", \"width\": \"15 mm\", \"sealType\": \"2RS1\" }\n}"
+            },
+            "url": "{{baseUrl}}/api/inventory"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Emergency Requests & AI Identification",
+      "item": [
+        {
+          "name": "Create Emergency Request (Factory A)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j?.data?.request?._id) pm.collectionVariables.set('emergencyRequestId', j.data.request._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{borrowerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"machineName\": \"VMC-850 CNC Machining Center\",\n  \"machineModel\": \"BFW Gaurav VMC-850\",\n  \"breakdownDescription\": \"Main CNC spindle bearing seized during high-speed cutting. Need 2 replacement SKF 6205-2RS1 bearings urgently.\",\n  \"quantity\": 2,\n  \"urgency\": \"critical\",\n  \"maximumDistanceKm\": 35,\n  \"hourlyDowntimeCost\": 18000\n}"
+            },
+            "url": "{{baseUrl}}/api/emergency-requests"
+          }
+        },
+        {
+          "name": "Trigger AI Identification",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{borrowerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/api/emergency-requests/{{emergencyRequestId}}/identify"
+          }
+        },
+        {
+          "name": "Submit Clarification Answers",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{borrowerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"answers\": [\n    { \"field\": \"specifications.sealType\", \"answer\": \"25 mm ID, 52 mm OD, 15 mm width, 2RS1 rubber contact seals\" }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/emergency-requests/{{emergencyRequestId}}/clarify"
+          }
+        },
+        {
+          "name": "Human Confirmation",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{borrowerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"componentName\": \"Deep Groove Ball Bearing 6205-2RS1\",\n  \"category\": \"Bearing\",\n  \"manufacturer\": \"SKF\",\n  \"partNumber\": \"6205-2RS1\",\n  \"quantity\": 2,\n  \"specifications\": { \"innerDiameter\": \"25 mm\", \"outerDiameter\": \"52 mm\", \"width\": \"15 mm\", \"sealType\": \"2RS1\" }\n}"
+            },
+            "url": "{{baseUrl}}/api/emergency-requests/{{emergencyRequestId}}/confirm"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Matching & Supplier Discovery",
+      "item": [
+        {
+          "name": "Generate Matches",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{borrowerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"radiusKm\": 35\n}" },
+            "url": "{{baseUrl}}/api/emergency-requests/{{emergencyRequestId}}/matches"
+          }
+        },
+        {
+          "name": "Discover Nearby Suppliers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "const supId = pm.collectionVariables.get('supplierOrgId');",
+                  "const found = (j?.data?.suppliers || []).find(s => s.supplierOrganizationId === supId);",
+                  "if (found) {",
+                  "  pm.collectionVariables.set('matchResultId', found.matchResultId);",
+                  "  pm.collectionVariables.set('inventoryItemId', found.inventoryItemId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{borrowerToken}}" }],
+            "url": "{{baseUrl}}/api/emergency-requests/{{emergencyRequestId}}/suppliers?radiusKm=35&sortBy=matchScore"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Smart Reservations",
+      "item": [
+        {
+          "name": "Create Reservation (Factory A)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j?.data?.reservation?._id) pm.collectionVariables.set('reservationId', j.data.reservation._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{borrowerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"emergencyRequestId\": \"{{emergencyRequestId}}\",\n  \"matchResultId\": \"{{matchResultId}}\",\n  \"requestedQuantity\": 2,\n  \"reservationType\": \"lending_candidate\"\n}"
+            },
+            "url": "{{baseUrl}}/api/reservations"
+          }
+        },
+        {
+          "name": "Confirm Physical Stock (Factory B)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{supplierToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"isAvailable\": true,\n  \"confirmedAvailableQuantity\": 5,\n  \"notes\": \"Physically verified 5 sealed units in rack B-04\"\n}" },
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}/confirm-stock"
+          }
+        },
+        {
+          "name": "Accept Reservation (Factory B)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{supplierToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"message\": \"Holding 2 bearings for lending agreement\"\n}" },
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}/accept"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Replacement-Backed Lending & Restoration",
+      "item": [
+        {
+          "name": "Create Lending Agreement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j?.data?.agreement?._id) pm.collectionVariables.set('agreementId', j.data.agreement._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{borrowerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reservationId\": \"{{reservationId}}\",\n  \"replacementDeadline\": \"2027-01-15T12:00:00.000Z\",\n  \"replacementTerms\": { \"method\": \"identical_new\", \"requireOriginalPackaging\": true }\n}"
+            },
+            "url": "{{baseUrl}}/api/lending-agreements"
+          }
+        },
+        {
+          "name": "Borrower Accepts Agreement",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{borrowerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"agreementVersion\": 1\n}" },
+            "url": "{{baseUrl}}/api/lending-agreements/{{agreementId}}/accept"
+          }
+        },
+        {
+          "name": "Lender Accepts Agreement",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{supplierToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"agreementVersion\": 1\n}" },
+            "url": "{{baseUrl}}/api/lending-agreements/{{agreementId}}/accept"
+          }
+        },
+        {
+          "name": "Lender Dispatches Components",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{supplierToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"dispatchReference\": \"GATEPASS-MIDC-701\"\n}" },
+            "url": "{{baseUrl}}/api/lending-agreements/{{agreementId}}/dispatch"
+          }
+        },
+        {
+          "name": "Borrower Confirms Receipt",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{borrowerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"receivedQuantity\": 2,\n  \"receiptCondition\": \"new_sealed\"\n}" },
+            "url": "{{baseUrl}}/api/lending-agreements/{{agreementId}}/confirm-receipt"
+          }
+        },
+        {
+          "name": "Confirm Production Restoration (Factory A)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{borrowerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"humanConfirmation\": true,\n  \"outcome\": \"restored\",\n  \"restorationNotes\": \"CNC spindle restarted and verified.\",\n  \"baselineRecoveryHours\": 24,\n  \"baselineSource\": \"synthetic_demo_baseline\"\n}"
+            },
+            "url": "{{baseUrl}}/api/emergency-requests/{{emergencyRequestId}}/restore-production"
+          }
+        },
+        {
+          "name": "Register Replacement Commitment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{borrowerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"identical_new\",\n  \"isDealerBackedOrder\": true,\n  \"expectedManufacturer\": \"SKF\",\n  \"expectedPartNumber\": \"6205-2RS1\",\n  \"requiredQuantity\": 2,\n  \"purchaseReference\": \"PO-VPCW-2026-0891\"\n}"
+            },
+            "url": "{{baseUrl}}/api/lending-agreements/{{agreementId}}/replacement"
+          }
+        },
+        {
+          "name": "Dispatch Replacement Delivery",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "const del = j?.data?.agreement?.replacementDeliveries?.[0];",
+                  "if (del?.deliveryId) pm.collectionVariables.set('deliveryId', del.deliveryId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{borrowerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 2,\n  \"componentName\": \"Deep Groove Ball Bearing 6205-2RS1\",\n  \"manufacturer\": \"SKF\",\n  \"partNumber\": \"6205-2RS1\",\n  \"category\": \"Bearing\",\n  \"specifications\": { \"innerDiameter\": \"25 mm\", \"outerDiameter\": \"52 mm\", \"width\": \"15 mm\", \"sealType\": \"2RS1\" }\n}"
+            },
+            "url": "{{baseUrl}}/api/lending-agreements/{{agreementId}}/replacement-dispatch"
+          }
+        },
+        {
+          "name": "Confirm Replacement Receipt (Factory B)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{supplierToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"deliveryId\": \"{{deliveryId}}\",\n  \"receivedQuantity\": 2\n}" },
+            "url": "{{baseUrl}}/api/lending-agreements/{{agreementId}}/replacement-receipt"
+          }
+        },
+        {
+          "name": "Verify Replacement & Complete Agreement (Factory B)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{supplierToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"deliveryId\": \"{{deliveryId}}\",\n  \"decision\": \"accept\",\n  \"verificationNotes\": \"Verified genuine SKF 6205-2RS1 bearings.\"\n}" },
+            "url": "{{baseUrl}}/api/lending-agreements/{{agreementId}}/verify-replacement"
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Timeline, Notifications & Dashboard",
+      "item": [
+        {
+          "name": "GET Emergency Request Timeline",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{borrowerToken}}" }],
+            "url": "{{baseUrl}}/api/emergency-requests/{{emergencyRequestId}}/timeline"
+          }
+        },
+        {
+          "name": "GET Notifications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{borrowerToken}}" }],
+            "url": "{{baseUrl}}/api/notifications?unreadOnly=true"
+          }
+        },
+        {
+          "name": "POST Mark All Notifications Read",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{borrowerToken}}" }],
+            "url": "{{baseUrl}}/api/notifications/mark-all-read"
+          }
+        },
+        {
+          "name": "GET Dashboard Summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{borrowerToken}}" }],
+            "url": "{{baseUrl}}/api/dashboard/summary"
+          }
+        },
+        {
+          "name": "GET Dashboard Recent Activity",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{borrowerToken}}" }],
+            "url": "{{baseUrl}}/api/dashboard/recent-activity?limit=20"
+          }
+        },
+        {
+          "name": "GET Dashboard Recovery Metrics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{borrowerToken}}" }],
+            "url": "{{baseUrl}}/api/dashboard/recovery-metrics"
+          }
+        }
+      ]
+    }
+  ]
+}

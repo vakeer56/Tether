@@ -20,6 +20,8 @@ export const IDENTIFICATION_SOURCES = ['AI_PROVIDER', 'RULE_BASED', 'MANUAL'];
 
 export const IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const IMAGE_PURPOSES = ['component', 'marking', 'nameplate', 'context'];
+export const PRODUCTION_RESTORATION_STATUSES = ['not_restored', 'restored', 'failed_to_restore'];
+export const BASELINE_SOURCES = ['user_provided', 'historical_average', 'synthetic_demo_baseline'];
 
 export function generateRequestCode(date = new Date()) {
   const y = date.getUTCFullYear();
@@ -38,8 +40,12 @@ export function computeDowntimeMetrics(doc, now = new Date()) {
   }
 
   const startMs = new Date(doc.breakdownTimestamp).getTime();
-  const endRef =
-    doc.status === 'cancelled' && doc.cancelledAt ? new Date(doc.cancelledAt) : now;
+  let endRef = now;
+  if (doc.productionRestoration?.status === 'restored' && doc.productionRestoration?.restoredAt) {
+    endRef = new Date(doc.productionRestoration.restoredAt);
+  } else if (doc.status === 'cancelled' && doc.cancelledAt) {
+    endRef = new Date(doc.cancelledAt);
+  }
   const elapsedMs = Math.max(0, endRef.getTime() - startMs);
   const elapsedHoursRaw = elapsedMs / 3_600_000;
   const elapsedDowntimeHours = Number(elapsedHoursRaw.toFixed(4));
@@ -404,6 +410,95 @@ const emergencyRequestSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.Mixed,
       default: null,
     },
+    productionRestoration: {
+      status: {
+        type: String,
+        enum: PRODUCTION_RESTORATION_STATUSES,
+        default: 'not_restored',
+      },
+      restoredAt: {
+        type: Date,
+        default: null,
+      },
+      confirmedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        default: null,
+      },
+      confirmedAt: {
+        type: Date,
+        default: null,
+      },
+      humanConfirmed: {
+        type: Boolean,
+        default: false,
+      },
+      restorationNotes: {
+        type: String,
+        trim: true,
+        default: '',
+      },
+      actualDowntimeHours: {
+        type: Number,
+        min: 0,
+        default: null,
+      },
+      linkedReservationId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Reservation',
+        default: null,
+      },
+      linkedAgreementId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'LendingAgreement',
+        default: null,
+      },
+      baselineRecoveryHours: {
+        type: Number,
+        min: 0,
+        default: null,
+      },
+      baselineSource: {
+        type: String,
+        enum: [...BASELINE_SOURCES, null],
+        default: null,
+      },
+      baselineNotes: {
+        type: String,
+        trim: true,
+        default: '',
+      },
+      attempts: {
+        type: [
+          new mongoose.Schema(
+            {
+              outcome: {
+                type: String,
+                enum: ['restored', 'failed_to_restore'],
+                required: true,
+              },
+              recordedAt: { type: Date, default: Date.now },
+              restoredAt: { type: Date, default: null },
+              confirmedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+              linkedReservationId: {
+                type: mongoose.Schema.Types.ObjectId,
+                ref: 'Reservation',
+                default: null,
+              },
+              linkedAgreementId: {
+                type: mongoose.Schema.Types.ObjectId,
+                ref: 'LendingAgreement',
+                default: null,
+              },
+              notes: { type: String, trim: true, default: '' },
+              failureReason: { type: String, trim: true, default: '' },
+            },
+            { _id: false }
+          ),
+        ],
+        default: [],
+      },
+    },
     isDemo: {
       type: Boolean,
       default: false,
@@ -452,6 +547,7 @@ emergencyRequestSchema.virtual('estimatedDowntimeExposure').get(function () {
 });
 
 emergencyRequestSchema.index({ requesterOrganizationId: 1, isDeleted: 1, status: 1, createdAt: -1 });
+emergencyRequestSchema.index({ requesterOrganizationId: 1, isDeleted: 1, 'productionRestoration.status': 1 });
 emergencyRequestSchema.index({ requesterOrganizationId: 1, urgency: 1, createdAt: -1 });
 emergencyRequestSchema.index({ requesterOrganizationId: 1, category: 1 });
 emergencyRequestSchema.index({ breakdownTimestamp: -1 });

@@ -3,7 +3,9 @@ import {
   EmergencyRequest,
   REQUEST_CATEGORIES,
 } from '../models/EmergencyRequest.js';
+import { ACTIVE_LENDING_STATUSES, LendingAgreement } from '../models/LendingAgreement.js';
 import { Organization } from '../models/Organization.js';
+import { ACTIVE_RESERVATION_STATUSES, Reservation } from '../models/Reservation.js';
 import { AppError } from '../utils/AppError.js';
 import { callAiClarify, callAiIdentify } from './aiClientService.js';
 import {
@@ -1013,6 +1015,25 @@ export async function cancelEmergencyRequest(user, idOrCode, { reason } = {}) {
     );
   }
 
+  const [hasActiveReservation, hasActiveAgreement] = await Promise.all([
+    Reservation.exists({
+      emergencyRequestId: doc._id,
+      status: { $in: ACTIVE_RESERVATION_STATUSES },
+    }),
+    LendingAgreement.exists({
+      emergencyRequestId: doc._id,
+      status: { $in: ACTIVE_LENDING_STATUSES },
+    }),
+  ]);
+
+  if (hasActiveReservation || hasActiveAgreement) {
+    throw new AppError(
+      'Cannot cancel emergency request while active reservations or lending agreements exist; cancel or complete them first',
+      409,
+      'ACTIVE_FULFILLMENT_EXISTS'
+    );
+  }
+
   const now = new Date();
   doc.cancellationReason = reason || 'Cancelled by organization user';
   doc.cancelledBy = user._id;
@@ -1031,6 +1052,25 @@ export async function softDeleteEmergencyRequest(user, idOrCode) {
       'Cannot delete emergency request while AI identification is in progress',
       409,
       'IDENTIFICATION_IN_PROGRESS'
+    );
+  }
+
+  const [hasActiveReservation, hasActiveAgreement] = await Promise.all([
+    Reservation.exists({
+      emergencyRequestId: doc._id,
+      status: { $in: ACTIVE_RESERVATION_STATUSES },
+    }),
+    LendingAgreement.exists({
+      emergencyRequestId: doc._id,
+      status: { $in: ACTIVE_LENDING_STATUSES },
+    }),
+  ]);
+
+  if (hasActiveReservation || hasActiveAgreement) {
+    throw new AppError(
+      'Cannot delete emergency request while active reservations or lending agreements exist',
+      409,
+      'ACTIVE_FULFILLMENT_EXISTS'
     );
   }
 

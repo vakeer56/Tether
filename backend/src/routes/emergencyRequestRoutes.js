@@ -14,6 +14,7 @@ import {
   updateRequest,
 } from '../controllers/emergencyRequestController.js';
 import { listEligibleSuppliers } from '../controllers/supplierDiscoveryController.js';
+import { getTimeline, restoreProduction } from '../controllers/recoveryController.js';
 import { authenticate } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import {
@@ -25,6 +26,7 @@ import {
   listEmergencyRequestsQuerySchema,
   updateEmergencyRequestSchema,
 } from '../validators/emergencyRequestValidator.js';
+import { restoreProductionSchema } from '../validators/recoveryValidator.js';
 import { listSuppliersQuerySchema } from '../validators/supplierDiscoveryValidator.js';
 import matchRoutes from './matchRoutes.js';
 
@@ -74,6 +76,12 @@ router.post(
 );
 router.post('/:id/confirm', validate(confirmEmergencyRequestSchema), confirmRequest);
 router.post('/:id/cancel', validate(cancelEmergencyRequestSchema), cancelRequest);
+router.get('/:id/timeline', getTimeline);
+router.post(
+  '/:id/restore-production',
+  validate(restoreProductionSchema),
+  restoreProduction
+);
 router.get('/:id/suppliers', validate(listSuppliersQuerySchema, 'query'), listEligibleSuppliers);
 router.use('/:id/matches', matchRoutes);
 
