@@ -7,6 +7,18 @@ const STALE_TRANSITION_MS = 60 * 1000;
 
 let workerTimer = null;
 let workerRunning = false;
+let lastRunAt = null;
+let lastError = null;
+
+export function getReservationWorkerStatus() {
+  return {
+    scheduled: Boolean(workerTimer),
+    running: workerRunning,
+    intervalSeconds: Math.max(5, Number(env.reservationCleanupIntervalSeconds || 60)),
+    lastRunAt,
+    lastError,
+  };
+}
 
 /**
  * Atomically releases reserved inventory for an accepted reservation and marks it expired.
@@ -318,7 +330,10 @@ export function startReservationExpirationWorker() {
     workerRunning = true;
     try {
       await recoverExpiredReservations(new Date());
+      lastRunAt = new Date().toISOString();
+      lastError = null;
     } catch (err) {
+      lastError = err?.message || String(err);
       console.error('Reservation expiration worker error:', err?.message || err);
     } finally {
       workerRunning = false;

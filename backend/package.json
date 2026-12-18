@@ -11,7 +11,11 @@
     "seed:phase4": "node src/scripts/seedPhase4.js",
     "seed:phase5": "node src/scripts/seedPhase5.js",
     "seed:phase6": "node src/scripts/seedPhase6.js",
-    "test": "node --test tests/*.test.js"
+    "seed:phase7": "node src/scripts/seedPhase7.js",
+    "demo:phase7": "node src/scripts/demoPhase7.js",
+    "benchmark:phase7": "node src/scripts/benchmarkPhase7.js",
+    "test": "node --test tests/*.test.js",
+    "test:integration": "node --test tests/phase7Integration.test.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

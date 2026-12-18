@@ -130,5 +130,7 @@ inventoryItemSchema.virtual('availableQuantity').get(function () {
 });
 
 inventoryItemSchema.index({ organizationId: 1, category: 1 });
+inventoryItemSchema.index({ organizationId: 1, availability: 1, updatedAt: -1 });
+inventoryItemSchema.index({ availability: 1, category: 1 });
 
 export const InventoryItem = mongoose.model('InventoryItem', inventoryItemSchema);

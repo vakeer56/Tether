@@ -1,5 +1,7 @@
 import { InventoryItem } from '../models/InventoryItem.js';
+import { ACTIVE_LENDING_STATUSES, LendingAgreement } from '../models/LendingAgreement.js';
 import { Organization } from '../models/Organization.js';
+import { ACTIVE_RESERVATION_STATUSES, Reservation } from '../models/Reservation.js';
 import { AppError } from '../utils/AppError.js';
 
 function escapeRegex(value) {
@@ -246,6 +248,33 @@ export async function deleteInventoryItem(user, itemId) {
       'Cannot delete inventory item with active reservations',
       409,
       'ACTIVE_RESERVATIONS'
+    );
+  }
+
+  const [hasActiveReservation, hasActiveAgreement] = await Promise.all([
+    Reservation.exists({
+      inventoryItemId: item._id,
+      status: { $in: ACTIVE_RESERVATION_STATUSES },
+    }),
+    LendingAgreement.exists({
+      inventoryItemId: item._id,
+      status: { $in: ACTIVE_LENDING_STATUSES },
+    }),
+  ]);
+
+  if (hasActiveReservation) {
+    throw new AppError(
+      'Cannot delete inventory item with active reservations',
+      409,
+      'ACTIVE_RESERVATIONS'
+    );
+  }
+
+  if (hasActiveAgreement) {
+    throw new AppError(
+      'Cannot delete inventory item with active lending agreements',
+      409,
+      'ACTIVE_LENDING_AGREEMENTS'
     );
   }
 

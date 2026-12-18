@@ -210,3 +210,39 @@ npm run seed:phase6
 ### Phase 6 APIs & Documentation
 
 Full endpoint reference, agreement lifecycle, deterministic borrower risk formula, lender inventory safety assessment, replacement compatibility verification, and dispute workflow are in [docs/PHASE_6_API.md](docs/PHASE_6_API.md) and [docs/Tether_Phase_6.postman_collection.json](docs/Tether_Phase_6.postman_collection.json).
+
+## Phase 7 — End-to-End Integration, System Validation & Hackathon Demo Readiness
+
+Phase 7 integrates Phases 1–6 into a validated end-to-end backend with unified request timelines (`GET /api/emergency-requests/:id/timeline`), explicit human production restoration tracking (`POST /api/emergency-requests/:id/restore-production`), measured vs. estimated INR recovery metrics, organization-scoped dashboard APIs (`/api/dashboard/*`), notification APIs (`/api/notifications/*`), sanitized system readiness (`GET /health/readiness`), and an isolated Nagpur industrial cluster demo dataset (`tether_phase7_demo`).
+
+### Phase 7 Commands (Windows PowerShell)
+
+```powershell
+# Start Express backend (recommended over watch mode in OneDrive workspaces)
+npm.cmd start --prefix backend
+
+# Seed isolated Phase 7 demo dataset (18 fictional Nagpur orgs, 212 inventory items)
+npm.cmd run seed:phase7 --prefix backend
+
+# Run the complete 24-step primary hackathon end-to-end demo
+npm.cmd run demo:phase7 --prefix backend
+
+# Run Phase 7 integration & 20 failure/recovery scenario tests
+npm.cmd run test:integration --prefix backend
+
+# Run all backend regression tests (Phases 1-7)
+npm.cmd test --prefix backend
+
+# Run Python FastAPI AI service regression tests
+ai-service\.venv\Scripts\python.exe -m pytest -v ai-service/tests
+
+# Run controlled local backend performance benchmarks
+npm.cmd run benchmark:phase7 --prefix backend
+```
+
+### Phase 7 Documentation & Postman Collection
+
+- [docs/PHASE_7_INTEGRATION.md](docs/PHASE_7_INTEGRATION.md) — Integration audit, fixes, and new APIs
+- [docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md) — Startup guide & 3-minute hackathon demo script
+- [docs/FRONTEND_API_GUIDE.md](docs/FRONTEND_API_GUIDE.md) — Complete REST API integration guide for the future React frontend
+- [docs/Tether_Complete_API.postman_collection.json](docs/Tether_Complete_API.postman_collection.json) — Consolidated Postman collection covering Phases 1–7

@@ -15,6 +15,18 @@ const MONITORABLE_REPLACEMENT_STATUSES = [
 
 let deadlineWorkerTimer = null;
 let deadlineWorkerRunning = false;
+let lastRunAt = null;
+let lastError = null;
+
+export function getLendingWorkerStatus() {
+  return {
+    scheduled: Boolean(deadlineWorkerTimer),
+    running: deadlineWorkerRunning,
+    intervalSeconds: Math.max(5, Number(env.lendingOverdueCheckIntervalSeconds || 60)),
+    lastRunAt,
+    lastError,
+  };
+}
 
 async function persistAlertIdempotent(payload) {
   try {
@@ -361,7 +373,10 @@ export function startLendingDeadlineWorker() {
     deadlineWorkerRunning = true;
     try {
       await recoverLendingMonitoring(new Date());
+      lastRunAt = new Date().toISOString();
+      lastError = null;
     } catch (err) {
+      lastError = err?.message || String(err);
       console.error('Lending deadline worker error:', err?.message || err);
     } finally {
       deadlineWorkerRunning = false;

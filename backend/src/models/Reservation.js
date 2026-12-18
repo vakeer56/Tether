@@ -357,6 +357,7 @@ const reservationSchema = new mongoose.Schema(
 
 reservationSchema.index({ requesterOrganizationId: 1, status: 1, createdAt: -1 });
 reservationSchema.index({ supplierOrganizationId: 1, status: 1, createdAt: -1 });
+reservationSchema.index({ emergencyRequestId: 1, createdAt: 1 });
 reservationSchema.index({ status: 1, expiresAt: 1 });
 reservationSchema.index({ inventoryHoldState: 1, holdTransitionAt: 1 });
 reservationSchema.index(

@@ -447,6 +447,7 @@ const lendingAgreementSchema = new mongoose.Schema(
 
 lendingAgreementSchema.index({ lenderOrganizationId: 1, status: 1, createdAt: -1 });
 lendingAgreementSchema.index({ borrowerOrganizationId: 1, status: 1, createdAt: -1 });
+lendingAgreementSchema.index({ emergencyRequestId: 1, createdAt: 1 });
 lendingAgreementSchema.index({ status: 1, replacementDeadline: 1 });
 lendingAgreementSchema.index({ isOverdue: 1, status: 1 });
 lendingAgreementSchema.index(
