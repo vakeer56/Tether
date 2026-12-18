@@ -154,6 +154,7 @@ export async function expireSingleReservationIfDue(reservationId, now = new Date
   const candidate = await Reservation.findOne({
     _id: reservationId,
     status: { $in: ['pending', 'accepted'] },
+    inventoryHoldState: { $ne: 'agreement_controlled' },
     expiresAt: { $lte: now },
   })
     .select('_id status')
@@ -210,7 +211,7 @@ export async function reconcileInterruptedHolds(now = new Date()) {
           $match: {
             inventoryItemId: resv.inventoryItemId,
             status: 'accepted',
-            inventoryHoldState: 'held',
+            inventoryHoldState: { $in: ['held', 'agreement_controlled'] },
           },
         },
         { $group: { _id: null, totalHeld: { $sum: '$reservedQuantity' } } },
@@ -269,6 +270,7 @@ export async function reconcileInterruptedHolds(now = new Date()) {
 export async function expireOverdueReservations(now = new Date()) {
   const overdueList = await Reservation.find({
     status: { $in: ['pending', 'accepted'] },
+    inventoryHoldState: { $ne: 'agreement_controlled' },
     expiresAt: { $lte: now },
   })
     .select('_id status')

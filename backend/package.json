@@ -10,6 +10,7 @@
     "seed:phase3": "node src/scripts/seedPhase3.js",
     "seed:phase4": "node src/scripts/seedPhase4.js",
     "seed:phase5": "node src/scripts/seedPhase5.js",
+    "seed:phase6": "node src/scripts/seedPhase6.js",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {

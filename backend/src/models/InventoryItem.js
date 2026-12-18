@@ -11,6 +11,7 @@ export const INVENTORY_CATEGORIES = [
 ];
 
 export const INVENTORY_CONDITIONS = ['new', 'refurbished', 'used_good'];
+export const INVENTORY_CRITICALITY_LEVELS = ['critical', 'high', 'standard'];
 
 const inventoryItemSchema = new mongoose.Schema(
   {
@@ -91,6 +92,20 @@ const inventoryItemSchema = new mongoose.Schema(
     availability: {
       type: Boolean,
       default: true,
+    },
+    minimumSafetyStock: {
+      type: Number,
+      min: [0, 'Minimum safety stock cannot be negative'],
+      default: null,
+    },
+    enforceSafetyStockHardLimit: {
+      type: Boolean,
+      default: true,
+    },
+    criticality: {
+      type: String,
+      enum: [...INVENTORY_CRITICALITY_LEVELS, null],
+      default: null,
     },
     isDemo: {
       type: Boolean,

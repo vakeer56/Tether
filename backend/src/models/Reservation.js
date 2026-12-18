@@ -16,6 +16,7 @@ export const INVENTORY_HOLD_STATES = [
   'none',
   'holding',
   'held',
+  'agreement_controlled',
   'releasing',
   'released',
   'fulfilling',
@@ -29,6 +30,7 @@ export const RESERVATION_EVENT_TYPES = [
   'STOCK_PHYSICALLY_CONFIRMED',
   'RESERVATION_ACCEPTED',
   'INVENTORY_RESERVED',
+  'AGREEMENT_HOLD_TRANSFERRED',
   'RESERVATION_REJECTED',
   'ALTERNATIVE_SUGGESTED',
   'RESERVATION_CANCELLED',
@@ -326,10 +328,15 @@ const reservationSchema = new mongoose.Schema(
       type: [auditHistoryEntrySchema],
       default: [],
     },
-    // Future Phase 6 extension point (not implemented in Phase 5)
+    // Phase 6 lending agreement link
     lendingAgreementEligible: {
       type: Boolean,
       default: false,
+    },
+    linkedLendingAgreementId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'LendingAgreement',
+      default: null,
     },
     isDemo: {
       type: Boolean,

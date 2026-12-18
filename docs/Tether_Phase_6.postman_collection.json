@@ -1,0 +1,187 @@
+{
+  "info": {
+    "name": "Tether — Phase 6 Replacement-Backed Industrial Lending",
+    "_postman_id": "e81b6c40-29fa-4e01-b502-0066f9d2a601",
+    "description": "Importable Postman collection for Tether Phase 6 Replacement-Backed Lending, Borrower Risk Assessment, Lender Inventory Safety, Replacement Verification, and Disputes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "borrowerToken", "value": "" },
+    { "key": "lenderToken", "value": "" },
+    { "key": "reservationId", "value": "" },
+    { "key": "agreementId", "value": "" },
+    { "key": "deliveryId", "value": "" },
+    { "key": "borrowerOrgId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Create Lending Agreement",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json?.data?.agreement?._id) pm.collectionVariables.set('agreementId', json.data.agreement._id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{borrowerToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reservationId\": \"{{reservationId}}\",\n  \"replacementDeadline\": \"2027-01-15T12:00:00.000Z\",\n  \"replacementTerms\": {\n    \"method\": \"identical_new\",\n    \"allowApprovedEquivalent\": false,\n    \"notes\": \"Replace with 2 sealed SKF 6205-2RS1 bearings\"\n  }\n}"
+        },
+        "url": "{{baseUrl}}/api/lending-agreements"
+      }
+    },
+    {
+      "name": "2. Get Borrower Risk Assessment",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{lenderToken}}" }],
+        "url": "{{baseUrl}}/api/lending-agreements/{{agreementId}}/risk-assessment"
+      }
+    },
+    {
+      "name": "3. Get Lender Inventory Safety Assessment",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{lenderToken}}" }],
+        "url": "{{baseUrl}}/api/lending-agreements/{{agreementId}}/inventory-safety"
+      }
+    },
+    {
+      "name": "4. Borrower Accept Terms",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{borrowerToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"agreementVersion\": 1,\n  \"acknowledgementNote\": \"Borrower agrees to replacement deadline\"\n}" },
+        "url": "{{baseUrl}}/api/lending-agreements/{{agreementId}}/accept"
+      }
+    },
+    {
+      "name": "5. Lender Accept Terms (Activates Agreement)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{lenderToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"agreementVersion\": 1,\n  \"acknowledgementNote\": \"Lender approves lending terms\"\n}" },
+        "url": "{{baseUrl}}/api/lending-agreements/{{agreementId}}/accept"
+      }
+    },
+    {
+      "name": "6. Lender Dispatch Lent Component",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{lenderToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"dispatchReference\": \"CHALLAN-2026-001\",\n  \"carrierOrCourier\": \"Plant Runner\"\n}" },
+        "url": "{{baseUrl}}/api/lending-agreements/{{agreementId}}/dispatch"
+      }
+    },
+    {
+      "name": "7. Borrower Confirm Physical Receipt",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{borrowerToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"receivedQuantity\": 2,\n  \"condition\": \"sealed_new\"\n}" },
+        "url": "{{baseUrl}}/api/lending-agreements/{{agreementId}}/confirm-receipt"
+      }
+    },
+    {
+      "name": "8. Borrower Record Replacement Commitment",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{borrowerToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"method\": \"identical_new\",\n  \"purchaseReference\": \"PO-VID-9921\",\n  \"supplierOrDealerReference\": \"SKF Authorized Distributor Nagpur\"\n}" },
+        "url": "{{baseUrl}}/api/lending-agreements/{{agreementId}}/replacement"
+      }
+    },
+    {
+      "name": "9. Borrower Dispatch Replacement",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "const d = json?.data?.agreement?.replacementDeliveries?.slice(-1)?.[0];",
+              "if (d?.deliveryId) pm.collectionVariables.set('deliveryId', d.deliveryId);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{borrowerToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"quantity\": 2,\n  \"componentName\": \"SKF 6205-2RS1 Deep Groove Ball Bearing\",\n  \"manufacturer\": \"SKF\",\n  \"partNumber\": \"6205-2RS1\",\n  \"category\": \"Bearing\",\n  \"condition\": \"new\",\n  \"dispatchReference\": \"REPL-001\"\n}" },
+        "url": "{{baseUrl}}/api/lending-agreements/{{agreementId}}/replacement-dispatch"
+      }
+    },
+    {
+      "name": "10. Lender Confirm Replacement Receipt",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{lenderToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"deliveryId\": \"{{deliveryId}}\",\n  \"receivedQuantity\": 2\n}" },
+        "url": "{{baseUrl}}/api/lending-agreements/{{agreementId}}/replacement-receipt"
+      }
+    },
+    {
+      "name": "11. Lender Verify & Accept Replacement",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{lenderToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"deliveryId\": \"{{deliveryId}}\",\n  \"decision\": \"accept\",\n  \"acceptedQuantity\": 2,\n  \"notes\": \"Verified sealed SKF 6205-2RS1 boxes\"\n}" },
+        "url": "{{baseUrl}}/api/lending-agreements/{{agreementId}}/verify-replacement"
+      }
+    },
+    {
+      "name": "12. Get Borrower Reliability Summary",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{lenderToken}}" }],
+        "url": "{{baseUrl}}/api/organizations/{{borrowerOrgId}}/reliability"
+      }
+    },
+    {
+      "name": "13. List Overdue Agreements & Alerts",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{lenderToken}}" }],
+        "url": "{{baseUrl}}/api/lending-agreements/alerts"
+      }
+    }
+  ]
+}

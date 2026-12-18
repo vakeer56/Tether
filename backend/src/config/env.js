@@ -18,6 +18,11 @@ export const env = {
   reservationPendingTimeoutMinutes: Number(process.env.RESERVATION_PENDING_TIMEOUT_MINUTES || 15),
   reservationHoldMinutes: Number(process.env.RESERVATION_HOLD_MINUTES || 30),
   reservationCleanupIntervalSeconds: Number(process.env.RESERVATION_CLEANUP_INTERVAL_SECONDS || 60),
+  lendingReminderHours: Number(process.env.LENDING_REMINDER_HOURS || 24),
+  lendingOverdueCheckIntervalSeconds: Number(
+    process.env.LENDING_OVERDUE_CHECK_INTERVAL_SECONDS || 60
+  ),
+  lendingDispatchWindowHours: Number(process.env.LENDING_DISPATCH_WINDOW_HOURS || 12),
   jwtSecret: process.env.JWT_SECRET || 'tether-dev-jwt-secret-change-in-production',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
 };
