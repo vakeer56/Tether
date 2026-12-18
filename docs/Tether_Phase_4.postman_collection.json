@@ -1,0 +1,129 @@
+{
+  "info": {
+    "name": "Tether — Phase 4 Intelligent Spare-Part Matching",
+    "_postman_id": "f3a18d22-419c-44e5-92e1-2a9c4b001401",
+    "description": "Importable Postman collection for Tether Phase 4 Spare-Part Matching, Compatibility Filtering, and Supplier Ranking.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "token", "value": "" },
+    { "key": "requestId", "value": "" },
+    { "key": "matchId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth — Login Demo Factory (Ananya)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json?.data?.token) { pm.collectionVariables.set('token', json.data.token); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"ananya@vidarbhacnc.local\",\n  \"password\": \"Password123!\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "2. List Confirmed Emergency Requests",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "const items = json?.data?.items || [];",
+              "const bearingReq = items.find(i => i.category === 'Bearing') || items[0];",
+              "if (bearingReq?._id) { pm.collectionVariables.set('requestId', bearingReq._id); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/emergency-requests?status=confirmed"
+      }
+    },
+    {
+      "name": "3. Generate Matches (25 km radius)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "const first = json?.data?.matches?.[0];",
+              "if (first?.matchId) { pm.collectionVariables.set('matchId', first.matchId); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"radiusKm\": 25\n}"
+        },
+        "url": "{{baseUrl}}/api/emergency-requests/{{requestId}}/matches"
+      }
+    },
+    {
+      "name": "4. List Matches (Filtered & Sorted)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/emergency-requests/{{requestId}}/matches?page=1&limit=10&maxDistanceKm=25&sortBy=rankingScore&sortOrder=desc"
+      }
+    },
+    {
+      "name": "5. List Unverified Alternatives (Engineering Review)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/emergency-requests/{{requestId}}/matches?classification=unverified_alternative"
+      }
+    },
+    {
+      "name": "6. Get Match Details",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/emergency-requests/{{requestId}}/matches/{{matchId}}"
+      }
+    },
+    {
+      "name": "7. Refresh Match Snapshot (50 km radius)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"radiusKm\": 50\n}"
+        },
+        "url": "{{baseUrl}}/api/emergency-requests/{{requestId}}/matches/refresh"
+      }
+    }
+  ]
+}

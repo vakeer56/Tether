@@ -24,6 +24,7 @@ import {
   listEmergencyRequestsQuerySchema,
   updateEmergencyRequestSchema,
 } from '../validators/emergencyRequestValidator.js';
+import matchRoutes from './matchRoutes.js';
 
 const imageUpload = multer({
   storage: multer.memoryStorage(),
@@ -71,5 +72,6 @@ router.post(
 );
 router.post('/:id/confirm', validate(confirmEmergencyRequestSchema), confirmRequest);
 router.post('/:id/cancel', validate(cancelEmergencyRequestSchema), cancelRequest);
+router.use('/:id/matches', matchRoutes);
 
 export default router;
