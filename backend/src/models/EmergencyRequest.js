@@ -400,6 +400,10 @@ const emergencyRequestSchema = new mongoose.Schema(
       ref: 'User',
       default: null,
     },
+    lastMatchSnapshot: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null,
+    },
     isDemo: {
       type: Boolean,
       default: false,
@@ -430,6 +434,7 @@ const emergencyRequestSchema = new mongoose.Schema(
 
         delete ret.identificationInProgress;
         delete ret.identificationLockAt;
+        delete ret.lastMatchSnapshot;
         delete ret.__v;
         delete ret.id;
         return ret;

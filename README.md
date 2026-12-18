@@ -148,3 +148,23 @@ npm test
 cd ai-service
 .venv/Scripts/python.exe -m pytest -v tests
 ```
+
+## Phase 4 — Intelligent Spare-Part Matching Engine
+
+### Seeding Phase 4 Matching Scenarios
+
+Ensure Phase 1 (`npm run seed`) and Phase 3 (`npm run seed:phase3`) demo data exist, then run the non-destructive Phase 4 demo seeder:
+
+```bash
+cd backend
+npm run seed:phase4
+```
+
+### Phase 4 Matching APIs
+
+Full matching engine documentation, Stage A compatibility rules, Stage B weighted ranking formula, filters, stale snapshot detection, and frontend integration notes are available in [docs/PHASE_4_API.md](docs/PHASE_4_API.md), with an importable Postman collection at [docs/Tether_Phase_4.postman_collection.json](docs/Tether_Phase_4.postman_collection.json).
+
+- `POST /api/emergency-requests/:id/matches` — Run two-stage compatibility filtering & heuristic ranking for a confirmed emergency request
+- `GET /api/emergency-requests/:id/matches` — List paginated, filtered, sorted recommendations + separate `unverifiedAlternatives` + `isStale` indicator
+- `GET /api/emergency-requests/:id/matches/:matchId` — Retrieve single match breakdown
+- `POST /api/emergency-requests/:id/matches/refresh` — Recompute and increment match snapshot version
