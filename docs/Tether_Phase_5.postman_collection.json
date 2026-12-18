@@ -1,0 +1,208 @@
+{
+  "info": {
+    "name": "Tether — Phase 5 Supplier Discovery & Smart Reservations",
+    "_postman_id": "d21a9f40-108b-4a34-9b11-0055a2c3e501",
+    "description": "Importable Postman collection for Tether Phase 5 Supplier Discovery, Physical Stock Confirmation, and Smart Reservation Management.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "requesterToken", "value": "" },
+    { "key": "supplierToken", "value": "" },
+    { "key": "requestId", "value": "" },
+    { "key": "matchId", "value": "" },
+    { "key": "reservationId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Login Requester (Vidarbha CNC - Ananya)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json?.data?.token) pm.collectionVariables.set('requesterToken', json.data.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"ananya@vidarbhacnc.local\",\n  \"password\": \"Password123!\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "2. Login Supplier (Central Bearings - Vikram)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json?.data?.token) pm.collectionVariables.set('supplierToken', json.data.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"vikram@centralbearings.local\",\n  \"password\": \"Password123!\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "3. Discover Eligible Suppliers for Confirmed Request",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "const s = json?.data?.suppliers?.[0];",
+              "if (s?.matchId) pm.collectionVariables.set('matchId', s.matchId);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{requesterToken}}" }],
+        "url": "{{baseUrl}}/api/emergency-requests/{{requestId}}/suppliers?sortBy=distance&sortOrder=asc"
+      }
+    },
+    {
+      "name": "4. Create Reservation (Pending)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json?.data?.reservation?._id) pm.collectionVariables.set('reservationId', json.data.reservation._id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{requesterToken}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "demo-res-001" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"emergencyRequestId\": \"{{requestId}}\",\n  \"matchResultId\": \"{{matchId}}\",\n  \"requestedQuantity\": 2,\n  \"requesterNotes\": \"Need 2 bearings urgently for CNC spindle\"\n}"
+        },
+        "url": "{{baseUrl}}/api/reservations"
+      }
+    },
+    {
+      "name": "5. List Incoming Reservations (Supplier)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{supplierToken}}" }],
+        "url": "{{baseUrl}}/api/reservations/incoming"
+      }
+    },
+    {
+      "name": "6. List Outgoing Reservations (Requester)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{requesterToken}}" }],
+        "url": "{{baseUrl}}/api/reservations/outgoing"
+      }
+    },
+    {
+      "name": "7. Confirm Physical Stock (Supplier)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{supplierToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isAvailable\": true,\n  \"confirmedAvailableQuantity\": 5,\n  \"discrepancyReported\": false,\n  \"notes\": \"Checked bin B-2, sealed SKF boxes ready\"\n}"
+        },
+        "url": "{{baseUrl}}/api/reservations/{{reservationId}}/confirm-stock"
+      }
+    },
+    {
+      "name": "8. Accept Reservation & Hold Stock (Supplier)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{supplierToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"reservedQuantity\": 2,\n  \"message\": \"Reserved for immediate dispatch\"\n}" },
+        "url": "{{baseUrl}}/api/reservations/{{reservationId}}/accept"
+      }
+    },
+    {
+      "name": "9. Fulfill Reservation (Supplier)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{supplierToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"notes\": \"Dispatched via courier\"\n}" },
+        "url": "{{baseUrl}}/api/reservations/{{reservationId}}/fulfill"
+      }
+    },
+    {
+      "name": "10. Cancel Reservation (Requester)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{requesterToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Sourced locally\"\n}" },
+        "url": "{{baseUrl}}/api/reservations/{{reservationId}}/cancel"
+      }
+    },
+    {
+      "name": "11. Reject Reservation (Supplier)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{supplierToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Seal packaging damaged during inspection\"\n}" },
+        "url": "{{baseUrl}}/api/reservations/{{reservationId}}/reject"
+      }
+    },
+    {
+      "name": "12. Suggest Alternative (Supplier)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{supplierToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"partName\": \"FAG 6205-2RSR Sealed Ball Bearing\",\n  \"partNumber\": \"6205-2RSR\",\n  \"manufacturer\": \"FAG\",\n  \"availableQuantity\": 4,\n  \"notes\": \"Equivalent sealed bearing available immediately\"\n}" },
+        "url": "{{baseUrl}}/api/reservations/{{reservationId}}/suggest-alternative"
+      }
+    },
+    {
+      "name": "13. Get Reservation Audit History",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{requesterToken}}" }],
+        "url": "{{baseUrl}}/api/reservations/{{reservationId}}/history"
+      }
+    }
+  ]
+}

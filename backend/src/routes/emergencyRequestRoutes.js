@@ -13,6 +13,7 @@ import {
   serveRequestImage,
   updateRequest,
 } from '../controllers/emergencyRequestController.js';
+import { listEligibleSuppliers } from '../controllers/supplierDiscoveryController.js';
 import { authenticate } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import {
@@ -24,6 +25,7 @@ import {
   listEmergencyRequestsQuerySchema,
   updateEmergencyRequestSchema,
 } from '../validators/emergencyRequestValidator.js';
+import { listSuppliersQuerySchema } from '../validators/supplierDiscoveryValidator.js';
 import matchRoutes from './matchRoutes.js';
 
 const imageUpload = multer({
@@ -72,6 +74,7 @@ router.post(
 );
 router.post('/:id/confirm', validate(confirmEmergencyRequestSchema), confirmRequest);
 router.post('/:id/cancel', validate(cancelEmergencyRequestSchema), cancelRequest);
+router.get('/:id/suppliers', validate(listSuppliersQuerySchema, 'query'), listEligibleSuppliers);
 router.use('/:id/matches', matchRoutes);
 
 export default router;

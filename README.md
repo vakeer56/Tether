@@ -168,3 +168,24 @@ Full matching engine documentation, Stage A compatibility rules, Stage B weighte
 - `GET /api/emergency-requests/:id/matches` — List paginated, filtered, sorted recommendations + separate `unverifiedAlternatives` + `isStale` indicator
 - `GET /api/emergency-requests/:id/matches/:matchId` — Retrieve single match breakdown
 - `POST /api/emergency-requests/:id/matches/refresh` — Recompute and increment match snapshot version
+
+## Phase 5 — Supplier Discovery, Physical Stock Confirmation & Smart Reservations
+
+### Reservation Expiration Configuration (`backend/.env`)
+
+- `RESERVATION_PENDING_TIMEOUT_MINUTES=15`
+- `RESERVATION_HOLD_MINUTES=30`
+- `RESERVATION_CLEANUP_INTERVAL_SECONDS=60`
+
+### Seeding Phase 5 Demo Reservations
+
+Ensure Phase 1, Phase 3, and Phase 4 demo datasets are seeded, then run:
+
+```bash
+cd backend
+npm run seed:phase5
+```
+
+### Phase 5 APIs & Documentation
+
+Full endpoint documentation, lifecycle transitions, atomic standalone MongoDB inventory locking rules, RBAC matrix, and curl/Postman examples are in [docs/PHASE_5_API.md](docs/PHASE_5_API.md) and [docs/Tether_Phase_5.postman_collection.json](docs/Tether_Phase_5.postman_collection.json).
