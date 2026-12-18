@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { INVENTORY_CATEGORIES, INVENTORY_CONDITIONS } from '../models/InventoryItem.js';
+import {
+  INVENTORY_CATEGORIES,
+  INVENTORY_CONDITIONS,
+  INVENTORY_CRITICALITY_LEVELS,
+} from '../models/InventoryItem.js';
 
 const objectIdRegex = /^[a-fA-F0-9]{24}$/;
 
@@ -17,6 +21,9 @@ export const createInventorySchema = z.object({
   price: z.number().min(0, 'Price cannot be negative').optional().default(0),
   estimatedValue: z.number().min(0, 'Estimated value cannot be negative').optional().default(0),
   availability: z.boolean().optional().default(true),
+  minimumSafetyStock: z.number().int().min(0).nullable().optional(),
+  enforceSafetyStockHardLimit: z.boolean().optional(),
+  criticality: z.enum(INVENTORY_CRITICALITY_LEVELS).nullable().optional(),
 });
 
 export const updateInventorySchema = z
@@ -32,6 +39,9 @@ export const updateInventorySchema = z
     price: z.number().min(0).optional(),
     estimatedValue: z.number().min(0).optional(),
     availability: z.boolean().optional(),
+    minimumSafetyStock: z.number().int().min(0).nullable().optional(),
+    enforceSafetyStockHardLimit: z.boolean().optional(),
+    criticality: z.enum(INVENTORY_CRITICALITY_LEVELS).nullable().optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: 'At least one field must be provided for update',

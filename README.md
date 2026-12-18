@@ -189,3 +189,24 @@ npm run seed:phase5
 ### Phase 5 APIs & Documentation
 
 Full endpoint documentation, lifecycle transitions, atomic standalone MongoDB inventory locking rules, RBAC matrix, and curl/Postman examples are in [docs/PHASE_5_API.md](docs/PHASE_5_API.md) and [docs/Tether_Phase_5.postman_collection.json](docs/Tether_Phase_5.postman_collection.json).
+
+## Phase 6 — Replacement-Backed Industrial Lending & Explainable Borrower Risk Assessment
+
+### Deadline & Overdue Monitoring Configuration (`backend/.env`)
+
+- `LENDING_REMINDER_HOURS=24`
+- `LENDING_OVERDUE_CHECK_INTERVAL_SECONDS=60`
+- `LENDING_DISPATCH_WINDOW_HOURS=12`
+
+### Seeding Phase 6 Demo Lending Scenarios
+
+Ensure Phase 1–5 demo data exist, then run the idempotent Phase 6 seeder:
+
+```bash
+cd backend
+npm run seed:phase6
+```
+
+### Phase 6 APIs & Documentation
+
+Full endpoint reference, agreement lifecycle, deterministic borrower risk formula, lender inventory safety assessment, replacement compatibility verification, and dispute workflow are in [docs/PHASE_6_API.md](docs/PHASE_6_API.md) and [docs/Tether_Phase_6.postman_collection.json](docs/Tether_Phase_6.postman_collection.json).

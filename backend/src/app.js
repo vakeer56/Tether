@@ -6,6 +6,7 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import authRoutes from './routes/authRoutes.js';
 import emergencyRequestRoutes from './routes/emergencyRequestRoutes.js';
 import inventoryRoutes from './routes/inventoryRoutes.js';
+import lendingAgreementRoutes from './routes/lendingAgreementRoutes.js';
 import organizationRoutes from './routes/organizationRoutes.js';
 import reservationRoutes from './routes/reservationRoutes.js';
 
@@ -34,6 +35,7 @@ export function createApp() {
   app.use('/api/inventory', inventoryRoutes);
   app.use('/api/emergency-requests', emergencyRequestRoutes);
   app.use('/api/reservations', reservationRoutes);
+  app.use('/api/lending-agreements', lendingAgreementRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

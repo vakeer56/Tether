@@ -148,6 +148,9 @@ export async function updateInventoryItem(user, itemId, payload) {
     'price',
     'estimatedValue',
     'availability',
+    'minimumSafetyStock',
+    'enforceSafetyStockHardLimit',
+    'criticality',
   ];
 
   for (const field of updatableFields) {
