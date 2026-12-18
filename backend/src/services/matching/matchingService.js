@@ -199,20 +199,33 @@ export async function generateEmergencyRequestMatches(user, idOrCode, options = 
 
   // 1. Discover verified participating organizations within max distance using MongoDB 2dsphere $geoNear
   const maxDistanceMeters = radiusKm * 1000;
-  const nearbyOrgs = await Organization.aggregate([
-    {
-      $geoNear: {
-        near: { type: 'Point', coordinates: requesterCoords },
-        distanceField: 'distanceMeters',
-        maxDistance: maxDistanceMeters,
-        spherical: true,
-        query: {
-          _id: { $ne: reqDoc.requesterOrganizationId },
-          verificationStatus: 'verified',
+  const runGeoNear = () =>
+    Organization.aggregate([
+      {
+        $geoNear: {
+          near: { type: 'Point', coordinates: requesterCoords },
+          distanceField: 'distanceMeters',
+          maxDistance: maxDistanceMeters,
+          spherical: true,
+          query: {
+            _id: { $ne: reqDoc.requesterOrganizationId },
+            verificationStatus: 'verified',
+          },
         },
       },
-    },
-  ]);
+    ]);
+
+  let nearbyOrgs;
+  try {
+    nearbyOrgs = await runGeoNear();
+  } catch (err) {
+    if (err?.code === 291 || String(err?.message || '').includes('2dsphere')) {
+      await Organization.createIndexes();
+      nearbyOrgs = await runGeoNear();
+    } else {
+      throw err;
+    }
+  }
 
   const orgMap = new Map();
   for (const org of nearbyOrgs) {

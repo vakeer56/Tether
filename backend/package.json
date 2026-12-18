@@ -9,6 +9,7 @@
     "seed": "node src/scripts/seed.js",
     "seed:phase3": "node src/scripts/seedPhase3.js",
     "seed:phase4": "node src/scripts/seedPhase4.js",
+    "seed:phase5": "node src/scripts/seedPhase5.js",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {

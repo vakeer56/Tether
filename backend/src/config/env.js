@@ -15,6 +15,9 @@ export const env = {
   uploadMaxFiles: Number(process.env.UPLOAD_MAX_FILES || 5),
   uploadStorageDir:
     process.env.UPLOAD_STORAGE_DIR || path.resolve(process.cwd(), 'storage', 'emergency-requests'),
+  reservationPendingTimeoutMinutes: Number(process.env.RESERVATION_PENDING_TIMEOUT_MINUTES || 15),
+  reservationHoldMinutes: Number(process.env.RESERVATION_HOLD_MINUTES || 30),
+  reservationCleanupIntervalSeconds: Number(process.env.RESERVATION_CLEANUP_INTERVAL_SECONDS || 60),
   jwtSecret: process.env.JWT_SECRET || 'tether-dev-jwt-secret-change-in-production',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
 };
