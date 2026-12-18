@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import multer from 'multer';
 import { AppError } from '../utils/AppError.js';
 import { sendError } from '../utils/apiResponse.js';
 
@@ -13,6 +14,20 @@ export function errorHandler(err, _req, res, _next) {
       code: err.code,
       message: err.message,
       details: err.details,
+    });
+  }
+
+  if (err instanceof multer.MulterError) {
+    const isTooLarge = err.code === 'LIMIT_FILE_SIZE';
+    return sendError(res, {
+      statusCode: isTooLarge ? 413 : 400,
+      code: isTooLarge ? 'FILE_TOO_LARGE' : 'UPLOAD_ERROR',
+      message:
+        err.code === 'LIMIT_FILE_SIZE'
+          ? 'Uploaded file exceeds the maximum allowed size limit'
+          : err.code === 'LIMIT_FILE_COUNT'
+            ? 'Too many files uploaded in a single request'
+            : `Multipart upload error: ${err.message}`,
     });
   }
 
