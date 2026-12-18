@@ -1,0 +1,14 @@
+# Node / Frontend / Backend
+node_modules/
+dist/
+.env
+.env.local
+
+# Python / AI Service
+.venv/
+__pycache__/
+*.pyc
+
+# Logs & OS
+*.log
+.DS_Store
