@@ -51,6 +51,27 @@ uv venv .venv
 uv pip install --python .venv/bin/python -r requirements.txt
 ```
 
+## Seeding Demo Data
+
+Populate Hingna MIDC, Nagpur demo organizations and users (safe to re-run; resets only `isDemo: true` records):
+
+```bash
+cd backend
+npm run seed
+```
+
+### Sample Demo Credentials
+
+All demo accounts use password: `Password123!`
+
+| Role | Email | Organization |
+| :--- | :--- | :--- |
+| `admin` | `admin@tether.local` | Platform Admin (no org) |
+| `org_admin` | `ananya@vidarbhacnc.local` | Vidarbha Precision CNC Works (Factory) |
+| `org_admin` | `rohan@nagpurauto.local` | Nagpur Industrial Automation Pvt Ltd (Factory) |
+| `org_admin` | `vikram@centralbearings.local` | Central India Bearings & Spares (Dealer) |
+| `member` | `meera@hingnadepot.local` | Hingna Logistics & MRO Depot (Warehouse) |
+
 ## Running Services Independently
 
 Each service can be started in its own terminal, either directly or via the helper scripts in `scripts/`:
@@ -58,3 +79,36 @@ Each service can be started in its own terminal, either directly or via the help
 - **Frontend:** `./scripts/dev-frontend.sh` (or `cd frontend && npm run dev`) → `http://localhost:5173`
 - **Backend:** `./scripts/dev-backend.sh` (or `cd backend && npm run dev`) → `http://localhost:4000/health`
 - **AI Service:** `./scripts/dev-ai.sh` (or `cd ai-service && .venv/bin/uvicorn app.main:app --reload --port 8000`) → `http://localhost:8000/health`
+
+## Backend APIs (Phase 1)
+
+### Health
+- `GET /health`
+
+### Authentication (`/api/auth`)
+- `POST /api/auth/register` — Register a new user
+- `POST /api/auth/login` — Authenticate and receive a JWT
+- `GET /api/auth/me` — Get current authenticated user (Bearer token required)
+
+### Organizations (`/api/organizations`)
+- `GET /api/organizations` — List organizations (optional `?type=` and `?verificationStatus=`)
+- `GET /api/organizations/:id` — Get organization by ID
+- `POST /api/organizations` — Create an organization (authenticated; assigns creator as `org_admin`)
+- `PATCH /api/organizations/:id` — Update organization profile (`org_admin` of org or `admin`; only `admin` can change `verificationStatus`)
+
+### Inventory (`/api/inventory` — Authenticated & Organization-Scoped)
+- `GET /api/inventory` — List own organization's inventory with pagination (`?page=&limit=`), search (`?search=`), and filters (`?category=&manufacturer=&condition=&availability=`)
+- `GET /api/inventory/:id` — Get single inventory item (own organization only)
+- `POST /api/inventory` — Create inventory item
+- `PATCH /api/inventory/:id` — Update inventory item metadata
+- `PATCH /api/inventory/:id/stock` — Atomic stock update (`{ quantity }` or `{ delta }`, plus optional `availability`), preventing negative or below-reserved stock
+- `DELETE /api/inventory/:id` — Delete inventory item (blocked if `reservedQuantity > 0`)
+- `POST /api/inventory/import/preview` — Upload CSV (`multipart/form-data`, field `file`), validate rows, and return preview + `previewId`
+- `POST /api/inventory/import/confirm` — Confirm preview (`{ previewId }`) and persist valid rows to inventory
+
+## Running Backend Tests
+
+```bash
+cd backend
+npm test
+```

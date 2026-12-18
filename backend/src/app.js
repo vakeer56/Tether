@@ -2,6 +2,10 @@ import cors from 'cors';
 import express from 'express';
 import { getDatabaseStatus } from './config/db.js';
 import { env } from './config/env.js';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import authRoutes from './routes/authRoutes.js';
+import inventoryRoutes from './routes/inventoryRoutes.js';
+import organizationRoutes from './routes/organizationRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -22,6 +26,13 @@ export function createApp() {
       timestamp: new Date().toISOString(),
     });
   });
+
+  app.use('/api/auth', authRoutes);
+  app.use('/api/organizations', organizationRoutes);
+  app.use('/api/inventory', inventoryRoutes);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
 
   return app;
 }
