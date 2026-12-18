@@ -112,3 +112,39 @@ Each service can be started in its own terminal, either directly or via the help
 cd backend
 npm test
 ```
+
+## Phase 3 — Emergency Breakdown Requests & AI Spare-Part Identification
+
+### AI Service Environment Configuration
+
+Configure `ai-service/.env` (copy from `ai-service/.env.example`):
+
+- `AI_PROVIDER=gemini` (or `disabled` to force deterministic rule-based mode)
+- `AI_MODEL=gemini-3.5-flash-lite`
+- `AI_PROVIDER_API_KEY=` (optional; if empty or unreachable, Tether automatically falls back to deterministic `RULE_BASED` extraction)
+- `AI_REQUEST_TIMEOUT_SECONDS=20`
+
+### Seeding Phase 3 Demo Requests
+
+Ensure base Hingna MIDC organizations/users are seeded (`npm run seed`), then seed 5 isolated Phase 3 demo breakdown requests (`isDemo: true`):
+
+```bash
+cd backend
+npm run seed:phase3
+```
+
+### Phase 3 APIs & Documentation
+
+Full endpoint documentation, schemas, enums, status transitions, and curl/PowerShell examples are available in [docs/PHASE_3_API.md](docs/PHASE_3_API.md), with an importable Postman collection at [docs/Tether_Phase_3.postman_collection.json](docs/Tether_Phase_3.postman_collection.json).
+
+### Running Phase 3 Tests (Backend + Python AI Service)
+
+```bash
+# Backend integration & API tests (includes Phase 1 & Phase 3)
+cd backend
+npm test
+
+# Python FastAPI AI service tests
+cd ai-service
+.venv/Scripts/python.exe -m pytest -v tests
+```

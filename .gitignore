@@ -3,11 +3,14 @@ node_modules/
 dist/
 .env
 .env.local
+backend/storage/
+storage/
 
 # Python / AI Service
 .venv/
 __pycache__/
 *.pyc
+.pytest_cache/
 
 # Logs & OS
 *.log

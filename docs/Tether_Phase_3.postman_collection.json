@@ -1,0 +1,194 @@
+{
+  "info": {
+    "name": "Tether — Phase 3 Emergency Requests & AI Identification",
+    "_postman_id": "a7c1d8b4-91a3-4b88-a2f4-7c2f4f883101",
+    "description": "Importable Postman collection for Tether Phase 3 Emergency Breakdown Requests & AI-Assisted Spare-Part Identification.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "token", "value": "" },
+    { "key": "requestId", "value": "" },
+    { "key": "imageId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth — Login Demo Factory (Ananya)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json?.data?.token) { pm.collectionVariables.set('token', json.data.token); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"ananya@vidarbhacnc.local\",\n  \"password\": \"Password123!\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "2. Create Emergency Request (JSON)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json?.data?.request?._id) { pm.collectionVariables.set('requestId', json.data.request._id); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"machineName\": \"Mazak Quick Turn 200\",\n  \"machineModel\": \"QT-200MY\",\n  \"breakdownDescription\": \"Our CNC machine spindle bearing has failed. The marking appears to be SKF 6205. We urgently need two replacement bearings.\",\n  \"urgency\": \"critical\",\n  \"hourlyDowntimeCost\": 18500\n}"
+        },
+        "url": "{{baseUrl}}/api/emergency-requests"
+      }
+    },
+    {
+      "name": "3. Create Emergency Request (Multipart with Images)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "machineName", "value": "Mazak CNC Mill", "type": "text" },
+            {
+              "key": "breakdownDescription",
+              "value": "Our CNC machine spindle bearing has failed. The marking appears to be SKF 6205. We urgently need two replacement bearings.",
+              "type": "text"
+            },
+            { "key": "urgency", "value": "critical", "type": "text" },
+            { "key": "hourlyDowntimeCost", "value": "15000", "type": "text" },
+            { "key": "imagePurposes", "value": "[\"marking\"]", "type": "text" },
+            { "key": "images", "type": "file", "src": [] }
+          ]
+        },
+        "url": "{{baseUrl}}/api/emergency-requests"
+      }
+    },
+    {
+      "name": "4. List Emergency Requests (Filtered & Paginated)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/emergency-requests?page=1&limit=10&sortBy=createdAt&sortOrder=desc"
+      }
+    },
+    {
+      "name": "5. Get Single Emergency Request",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/emergency-requests/{{requestId}}"
+      }
+    },
+    {
+      "name": "6. Trigger AI Component Identification",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": "{{baseUrl}}/api/emergency-requests/{{requestId}}/identify"
+      }
+    },
+    {
+      "name": "7. Submit Clarification Answers",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"answers\": [\n    {\n      \"questionId\": \"q_seal_or_suffix\",\n      \"field\": \"specifications.seal_or_suffix\",\n      \"answer\": \"2RS1\"\n    },\n    {\n      \"questionId\": \"q_inner_diameter\",\n      \"field\": \"specifications.inner_diameter\",\n      \"answer\": \"25mm\"\n    }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/emergency-requests/{{requestId}}/clarify"
+      }
+    },
+    {
+      "name": "8. Edit / Correct Emergency Request",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"partNumber\": \"6205-2RS1\",\n  \"specifications\": {\n    \"inner_diameter\": \"25mm\",\n    \"outer_diameter\": \"52mm\",\n    \"width\": \"15mm\",\n    \"seal_or_suffix\": \"2RS1\"\n  }\n}"
+        },
+        "url": "{{baseUrl}}/api/emergency-requests/{{requestId}}"
+      }
+    },
+    {
+      "name": "9. Confirm Technical Requirements (Human-in-the-Loop)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"notes\": \"Verified bearing designation against CNC spindle manual\"\n}"
+        },
+        "url": "{{baseUrl}}/api/emergency-requests/{{requestId}}/confirm"
+      }
+    },
+    {
+      "name": "10. Fetch Private Uploaded Image",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/emergency-requests/{{requestId}}/images/{{imageId}}"
+      }
+    },
+    {
+      "name": "11. Cancel Emergency Request",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Found spare bearing in internal maintenance store\"\n}"
+        },
+        "url": "{{baseUrl}}/api/emergency-requests/{{requestId}}/cancel"
+      }
+    },
+    {
+      "name": "12. Soft Delete Emergency Request",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/emergency-requests/{{requestId}}"
+      }
+    }
+  ]
+}

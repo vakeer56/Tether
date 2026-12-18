@@ -1,3 +1,4 @@
+import path from 'node:path';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -8,6 +9,12 @@ export const env = {
   mongodbUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/tether',
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
   aiServiceUrl: process.env.AI_SERVICE_URL || 'http://localhost:8000',
+  aiServiceTimeoutMs: Number(process.env.AI_SERVICE_TIMEOUT_MS || 15000),
+  aiServiceMaxRetries: Number(process.env.AI_SERVICE_MAX_RETRIES ?? 1),
+  uploadMaxFileSizeBytes: Number(process.env.UPLOAD_MAX_FILE_SIZE_MB || 5) * 1024 * 1024,
+  uploadMaxFiles: Number(process.env.UPLOAD_MAX_FILES || 5),
+  uploadStorageDir:
+    process.env.UPLOAD_STORAGE_DIR || path.resolve(process.cwd(), 'storage', 'emergency-requests'),
   jwtSecret: process.env.JWT_SECRET || 'tether-dev-jwt-secret-change-in-production',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
 };
