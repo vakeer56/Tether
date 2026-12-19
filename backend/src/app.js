@@ -22,6 +22,19 @@ export function createApp() {
     .map((o) => o.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 
+  if (env.nodeEnv !== 'production') {
+    for (const devOrigin of [
+      'http://localhost:5173',
+      'http://localhost:5174',
+      'http://127.0.0.1:5173',
+      'http://127.0.0.1:5174',
+    ]) {
+      if (!allowedOrigins.includes(devOrigin)) {
+        allowedOrigins.push(devOrigin);
+      }
+    }
+  }
+
   app.use(
     cors({
       origin(origin, callback) {
