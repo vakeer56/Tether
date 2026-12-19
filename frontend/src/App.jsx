@@ -1,57 +1,97 @@
-import { Link, Route, Routes } from 'react-router-dom';
-
-function HomePage() {
-  return (
-    <main className="mx-auto max-w-4xl px-6 py-16">
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-8">
-        <p className="text-xs font-semibold uppercase tracking-widest text-amber-400">
-          Phase 0 — Project Initialization
-        </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-white">
-          Tether
-        </h1>
-        <p className="mt-3 text-slate-300">
-          AI-Powered Industrial Spare-Part Discovery and Emergency Recovery Network.
-        </p>
-        <div className="mt-6 flex gap-3">
-          <Link
-            to="/health"
-            className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-slate-950 hover:bg-amber-400"
-          >
-            System Status
-          </Link>
-        </div>
-      </div>
-    </main>
-  );
-}
-
-function HealthPage() {
-  return (
-    <main className="mx-auto max-w-4xl px-6 py-16">
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-8">
-        <h2 className="text-xl font-semibold text-white">Frontend Router Active</h2>
-        <p className="mt-2 text-sm text-slate-300">
-          React + Vite + JavaScript + Tailwind CSS + React Router initialized.
-        </p>
-        <Link
-          to="/"
-          className="mt-4 inline-block text-sm font-medium text-amber-400 hover:underline"
-        >
-          ← Back to Home
-        </Link>
-      </div>
-    </main>
-  );
-}
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { ProtectedRoute } from './components/auth/ProtectedRoute.jsx';
+import { RoleRoute } from './components/auth/RoleRoute.jsx';
+import { AppShell } from './components/layout/AppShell.jsx';
+import { ToastProvider } from './components/ui/toast.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
+import { AdminOrganizationsPage } from './pages/admin/AdminOrganizationsPage.jsx';
+import { LoginPage } from './pages/auth/LoginPage.jsx';
+import { RegisterPage } from './pages/auth/RegisterPage.jsx';
+import { ModulePlaceholderPage } from './pages/common/ModulePlaceholderPage.jsx';
+import { DashboardPage } from './pages/dashboard/DashboardPage.jsx';
+import { CsvImportPage } from './pages/inventory/CsvImportPage.jsx';
+import { InventoryPage } from './pages/inventory/InventoryPage.jsx';
+import { OrganizationOnboardingPage } from './pages/organization/OrganizationOnboardingPage.jsx';
+import { OrganizationProfilePage } from './pages/organization/OrganizationProfilePage.jsx';
+import { SystemStatusPage } from './pages/system/SystemStatusPage.jsx';
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/health" element={<HealthPage />} />
-      </Routes>
-    </div>
+    <ToastProvider>
+      <AuthProvider>
+        <Routes>
+          {/* Public authentication routes */}
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+
+          {/* Authenticated application shell */}
+          <Route
+            element={
+              <ProtectedRoute>
+                <AppShell />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/onboarding/organization" element={<OrganizationOnboardingPage />} />
+            <Route path="/organization" element={<OrganizationProfilePage />} />
+            <Route
+              path="/admin/organizations"
+              element={
+                <RoleRoute allowedRoles={['admin']}>
+                  <AdminOrganizationsPage />
+                </RoleRoute>
+              }
+            />
+            <Route
+              path="/emergency-requests"
+              element={
+                <ModulePlaceholderPage
+                  title="Emergency Requests"
+                  description="Breakdown reporting, AI-assisted spare-part identification, matching, and recovery tracking."
+                  phase="the next frontend phase"
+                />
+              }
+            />
+            <Route path="/inventory" element={<InventoryPage />} />
+            <Route path="/inventory/import" element={<CsvImportPage />} />
+            <Route
+              path="/reservations"
+              element={
+                <ModulePlaceholderPage
+                  title="Reservations"
+                  description="Incoming and outgoing reservation requests, stock verification, and atomic holds."
+                  phase="the next frontend phase"
+                />
+              }
+            />
+            <Route
+              path="/lending-agreements"
+              element={
+                <ModulePlaceholderPage
+                  title="Lending Agreements"
+                  description="Replacement-backed lending workflows, risk assessment, and verification."
+                  phase="the next frontend phase"
+                />
+              }
+            />
+            <Route
+              path="/notifications"
+              element={
+                <ModulePlaceholderPage
+                  title="Notifications"
+                  description="Organization-scoped alerts for requests, reservations, lending deadlines, and disputes."
+                  phase="the next frontend phase"
+                />
+              }
+            />
+            <Route path="/system-status" element={<SystemStatusPage />} />
+          </Route>
+
+          {/* Fallback */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AuthProvider>
+    </ToastProvider>
   );
 }
