@@ -59,3 +59,33 @@ export const INVENTORY_CRITICALITY_LEVELS = [
   { value: 'high', label: 'High' },
   { value: 'standard', label: 'Standard' },
 ];
+
+export const URGENCY_LEVELS = [
+  { value: 'critical', label: 'Critical (Line stopped)' },
+  { value: 'high', label: 'High' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'low', label: 'Low' },
+];
+
+export const EMERGENCY_REQUEST_STATUSES = [
+  'draft',
+  'submitted',
+  'identifying',
+  'needs_clarification',
+  'identified',
+  'confirmed',
+  'cancelled',
+];
+
+export const IMAGE_PURPOSES = [
+  { value: 'component', label: 'Component photo' },
+  { value: 'marking', label: 'Stamped marking / part number' },
+  { value: 'nameplate', label: 'Machine nameplate' },
+  { value: 'context', label: 'Installation context' },
+];
+
+export const BASELINE_SOURCES = [
+  { value: 'user_provided', label: 'User provided' },
+  { value: 'historical_average', label: 'Historical average' },
+  { value: 'synthetic_demo_baseline', label: 'Synthetic demo baseline' },
+];

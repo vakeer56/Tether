@@ -46,8 +46,8 @@ export function SupplierDashboard() {
       setData({
         summary,
         activities,
-        incomingReservations: incomingResData?.reservations || [],
-        agreements: agreementsData?.agreements || [],
+        incomingReservations: incomingResData?.items || [],
+        agreements: agreementsData?.items || [],
       });
     } catch (err) {
       setError(err);

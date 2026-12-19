@@ -9,6 +9,9 @@ import { LoginPage } from './pages/auth/LoginPage.jsx';
 import { RegisterPage } from './pages/auth/RegisterPage.jsx';
 import { ModulePlaceholderPage } from './pages/common/ModulePlaceholderPage.jsx';
 import { DashboardPage } from './pages/dashboard/DashboardPage.jsx';
+import { EmergencyRequestDetailPage } from './pages/emergency/EmergencyRequestDetailPage.jsx';
+import { EmergencyRequestsListPage } from './pages/emergency/EmergencyRequestsListPage.jsx';
+import { NewEmergencyRequestPage } from './pages/emergency/NewEmergencyRequestPage.jsx';
 import { CsvImportPage } from './pages/inventory/CsvImportPage.jsx';
 import { InventoryPage } from './pages/inventory/InventoryPage.jsx';
 import { OrganizationOnboardingPage } from './pages/organization/OrganizationOnboardingPage.jsx';
@@ -43,16 +46,9 @@ export default function App() {
                 </RoleRoute>
               }
             />
-            <Route
-              path="/emergency-requests"
-              element={
-                <ModulePlaceholderPage
-                  title="Emergency Requests"
-                  description="Breakdown reporting, AI-assisted spare-part identification, matching, and recovery tracking."
-                  phase="the next frontend phase"
-                />
-              }
-            />
+            <Route path="/emergency-requests" element={<EmergencyRequestsListPage />} />
+            <Route path="/emergency-requests/new" element={<NewEmergencyRequestPage />} />
+            <Route path="/emergency-requests/:id" element={<EmergencyRequestDetailPage />} />
             <Route path="/inventory" element={<InventoryPage />} />
             <Route path="/inventory/import" element={<CsvImportPage />} />
             <Route

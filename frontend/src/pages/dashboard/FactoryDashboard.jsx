@@ -57,7 +57,7 @@ export function FactoryDashboard() {
         fetchNotifications({ page: 1, limit: 5 }),
       ]);
 
-      const requests = reqData?.requests || [];
+      const requests = reqData?.items || [];
       const activeRequests = requests.filter(
         (r) =>
           r.status !== 'cancelled' &&
