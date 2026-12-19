@@ -1,31 +1,246 @@
 @import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
 
 @theme {
-  --color-navy-950: #0b1120;
-  --color-navy-900: #0f172a;
-  --color-navy-800: #1e293b;
-  --color-navy-700: #334155;
-  --color-brand: #d97706;
-  --color-brand-hover: #b45309;
-  --color-surface: #fafaf9;
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-porcelain: #F7F7F2;
+  --color-pure: #FFFFFF;
+  --color-ink: #172B3A;
+  --color-cobalt: #2457E6;
+  --color-lavender: #E8ECFC;
+  --color-slate-muted: #64748B;
+  --color-recovery: #168A68;
+  --color-coral: #E76F51;
+  --color-border-soft: #E2E8F0;
 }
 
 @layer base {
-  html,
-  body {
-    height: 100%;
+  :root {
+    color-scheme: light;
+    --bg-porcelain: #F7F7F2;
+    --bg-pure: #FFFFFF;
+    --text-ink: #172B3A;
+    --text-muted: #64748B;
+    --accent-cobalt: #2457E6;
+    --accent-lavender: #E8ECFC;
+    --status-recovery: #168A68;
+    --status-coral: #E76F51;
+    --border-soft: #E2E8F0;
+  }
+
+  html {
     font-family: var(--font-sans);
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: var(--bg-porcelain);
+    color: var(--text-ink);
+    scroll-behavior: smooth;
   }
 
-  * {
-    border-color: #e2e8f0;
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
   }
 
-  :focus-visible {
-    outline: 2px solid #d97706;
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #2457E6;
     outline-offset: 2px;
+  }
+
+  /* Tactile, responsive micro-interaction feedback on all interactive buttons */
+  button:not(:disabled),
+  a[class*="bg-[#2457E6]"],
+  a[class*="bg-[#168A68]"],
+  a[class*="bg-[#F7F7F2]"],
+  a[class*="bg-white"] {
+    transition-property: transform, background-color, border-color, color, box-shadow, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  button:not(:disabled):active {
+    transform: scale(0.975);
+  }
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle architectural elevation */
+.surface-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 1px 2px rgba(23, 43, 58, 0.04);
+  transition: border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Clean light-mode skeleton shimmer */
+@keyframes pulse-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #EBEFE8 25%,
+    #F9FAF8 50%,
+    #EBEFE8 75%
+  );
+  background-size: 200% 100%;
+  animation: pulse-shimmer 1.45s ease-in-out infinite;
+}
+
+/* AI machine-vision scan sweep (active strictly during live identification or explicit demo scan) */
+@keyframes vision-scan-sweep {
+  0% {
+    top: -12%;
+    opacity: 0.7;
+  }
+  12% {
+    opacity: 1;
+  }
+  50% {
+    top: 96%;
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    top: -12%;
+    opacity: 0.7;
+  }
+}
+
+.vision-scan-sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 54px;
+  background: linear-gradient(
+    180deg,
+    rgba(36, 87, 230, 0) 0%,
+    rgba(36, 87, 230, 0.16) 72%,
+    rgba(36, 87, 230, 0.92) 96%,
+    rgba(255, 255, 255, 0.95) 100%
+  );
+  box-shadow: 0 6px 24px rgba(36, 87, 230, 0.38);
+  animation: vision-scan-sweep 2.1s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+
+@keyframes vision-reticle-pulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.015);
+  }
+}
+
+.vision-reticle {
+  animation: vision-reticle-pulse 1.8s ease-in-out infinite;
+}
+
+/* Leaflet marker entrance and selected ring motion */
+@keyframes marker-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes marker-ring-ripple {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.tether-map-pin {
+  animation: marker-pop-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tether-map-pulse {
+  animation: marker-ring-ripple 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Leaflet overrides for Industrial Pulse aesthetic */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #EEF2F6;
+  z-index: 1;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 10px;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 10px 28px rgba(23, 43, 58, 0.14);
+  color: #172B3A;
+}
+
+.leaflet-popup-tip {
+  box-shadow: none;
+}
+
+/* Refined light scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F7F7F2;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  button:not(:disabled):active {
+    transform: none;
+  }
+  .skeleton-shimmer,
+  .vision-scan-sweep,
+  .vision-reticle,
+  .tether-map-pin,
+  .tether-map-pulse {
+    animation: none;
   }
 }
