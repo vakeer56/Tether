@@ -89,3 +89,41 @@ export const BASELINE_SOURCES = [
   { value: 'historical_average', label: 'Historical average' },
   { value: 'synthetic_demo_baseline', label: 'Synthetic demo baseline' },
 ];
+
+export const COMPATIBILITY_META = {
+  exact: {
+    label: 'Exact Match',
+    variant: 'success',
+    shortLabel: 'Exact',
+  },
+  compatible_alternative: {
+    label: 'Compatible Alternative',
+    variant: 'info',
+    shortLabel: 'Compatible Alt',
+  },
+  unverified_alternative: {
+    label: 'Unverified Alternative',
+    variant: 'warning',
+    shortLabel: 'Unverified',
+  },
+  incompatible: {
+    label: 'Incompatible',
+    variant: 'danger',
+    shortLabel: 'Incompatible',
+  },
+};
+
+export const PHYSICAL_CONFIRMATION_META = {
+  physically_confirmed: {
+    label: 'Stock Physically Confirmed',
+    variant: 'success',
+  },
+  unconfirmed: {
+    label: 'Stock Unconfirmed',
+    variant: 'secondary',
+  },
+  unavailable_reported: {
+    label: 'Unavailable Reported',
+    variant: 'danger',
+  },
+};

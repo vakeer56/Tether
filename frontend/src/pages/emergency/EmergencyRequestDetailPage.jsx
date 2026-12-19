@@ -15,6 +15,7 @@ import {
 } from '../../api/emergencyRequestApi.js';
 import { IdentificationReviewPanel } from '../../components/emergency/IdentificationReviewPanel.jsx';
 import { RestoreProductionDialog } from '../../components/emergency/RestoreProductionDialog.jsx';
+import { MatchingAndDiscoveryPanel } from '../../components/matching/MatchingAndDiscoveryPanel.jsx';
 import { Badge } from '../../components/ui/badge.jsx';
 import { Button } from '../../components/ui/button.jsx';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card.jsx';
@@ -121,6 +122,67 @@ export function EmergencyRequestDetailPage() {
 
   const events = timeline?.events || [];
 
+  // Derive only milestones that actually occurred from real backend data
+  const recoveryMilestones = [
+    {
+      label: 'Emergency reported',
+      timestamp: requestDoc.createdAt,
+      present: Boolean(requestDoc.createdAt),
+    },
+    {
+      label: 'Component identified',
+      timestamp:
+        requestDoc.confirmedAt ||
+        events.find((e) => e.eventType === 'AI_IDENTIFIED' || e.toStatus === 'identified')?.timestamp,
+      present: Boolean(
+        requestDoc.identificationSource ||
+          requestDoc.confirmedAt ||
+          ['identified', 'confirmed'].includes(requestDoc.status)
+      ),
+    },
+    {
+      label: 'Supplier discovered',
+      timestamp: events.find((e) => String(e.eventType || '').includes('MATCH'))?.timestamp,
+      present: Boolean(
+        timeline?.matchingSummary?.totalMatches > 0 ||
+          events.some((e) => String(e.eventType || '').includes('MATCH'))
+      ),
+    },
+    {
+      label: 'Reservation requested',
+      timestamp: events.find((e) => e.eventType === 'RESERVATION_CREATED')?.timestamp,
+      present: Boolean(
+        timeline?.summary?.totalReservations > 0 ||
+          events.some((e) => e.eventType === 'RESERVATION_CREATED')
+      ),
+    },
+    {
+      label: 'Reservation confirmed',
+      timestamp: events.find((e) => e.eventType === 'RESERVATION_ACCEPTED')?.timestamp,
+      present: events.some((e) => e.eventType === 'RESERVATION_ACCEPTED'),
+    },
+    {
+      label: 'Component received',
+      timestamp: events.find((e) => e.eventType === 'BORROWER_RECEIPT_CONFIRMED')?.timestamp,
+      present: events.some(
+        (e) =>
+          e.eventType === 'BORROWER_RECEIPT_CONFIRMED' || e.eventType === 'RESERVATION_FULFILLED'
+      ),
+    },
+    {
+      label: 'Production restored',
+      timestamp: requestDoc.productionRestoration?.restoredAt,
+      present: requestDoc.productionRestoration?.status === 'restored',
+    },
+    {
+      label: 'Replacement completed',
+      timestamp: events.find((e) => e.eventType === 'AGREEMENT_COMPLETED')?.timestamp,
+      present:
+        timeline?.lendingObligation?.status === 'completed' ||
+        events.some((e) => e.eventType === 'AGREEMENT_COMPLETED'),
+    },
+  ].filter((m) => m.present);
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -199,9 +261,10 @@ export function EmergencyRequestDetailPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-slate-200 gap-6 text-xs font-medium">
+      <div className="flex flex-wrap border-b border-slate-200 gap-6 text-xs font-medium">
         {[
           { id: 'identification', label: 'Overview & AI Identification' },
+          { id: 'matching', label: 'Matching & Suppliers' },
           { id: 'timeline', label: `Timeline & Progress (${events.length})` },
           { id: 'restoration', label: 'Production Restoration' },
         ].map((tab) => (
@@ -232,8 +295,49 @@ export function EmergencyRequestDetailPage() {
         />
       )}
 
+      {activeTab === 'matching' && (
+        <MatchingAndDiscoveryPanel
+          requestDoc={requestDoc}
+          onMatchesUpdated={() => {
+            getEmergencyRequestTimeline(requestDoc._id).then(setTimeline).catch(() => {});
+          }}
+          toast={toast}
+        />
+      )}
+
       {activeTab === 'timeline' && (
         <div className="space-y-4">
+          {recoveryMilestones.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Recovery Milestones</CardTitle>
+                <CardDescription>
+                  Verified milestones recorded for this breakdown request.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                  {recoveryMilestones.map((m) => (
+                    <li
+                      key={m.label}
+                      className="rounded-md border border-emerald-200 bg-emerald-50/60 px-3 py-2 text-xs"
+                    >
+                      <div className="flex items-center gap-1.5 font-semibold text-emerald-900">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
+                        <span>{m.label}</span>
+                      </div>
+                      {m.timestamp && (
+                        <p className="mt-0.5 text-[11px] text-emerald-800">
+                          {formatDateTime(m.timestamp)}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </CardContent>
+            </Card>
+          )}
+
           {timeline?.summary && (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 rounded-md border border-slate-200 bg-white px-5 py-3.5 text-xs">
               <div>

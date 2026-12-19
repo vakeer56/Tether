@@ -14,8 +14,13 @@ import { EmergencyRequestsListPage } from './pages/emergency/EmergencyRequestsLi
 import { NewEmergencyRequestPage } from './pages/emergency/NewEmergencyRequestPage.jsx';
 import { CsvImportPage } from './pages/inventory/CsvImportPage.jsx';
 import { InventoryPage } from './pages/inventory/InventoryPage.jsx';
+import { LendingAgreementDetailPage } from './pages/lending/LendingAgreementDetailPage.jsx';
+import { LendingAgreementsPage } from './pages/lending/LendingAgreementsPage.jsx';
+import { NotificationsPage } from './pages/notifications/NotificationsPage.jsx';
 import { OrganizationOnboardingPage } from './pages/organization/OrganizationOnboardingPage.jsx';
 import { OrganizationProfilePage } from './pages/organization/OrganizationProfilePage.jsx';
+import { ReservationDetailPage } from './pages/reservations/ReservationDetailPage.jsx';
+import { ReservationsPage } from './pages/reservations/ReservationsPage.jsx';
 import { SystemStatusPage } from './pages/system/SystemStatusPage.jsx';
 
 export default function App() {
@@ -51,36 +56,11 @@ export default function App() {
             <Route path="/emergency-requests/:id" element={<EmergencyRequestDetailPage />} />
             <Route path="/inventory" element={<InventoryPage />} />
             <Route path="/inventory/import" element={<CsvImportPage />} />
-            <Route
-              path="/reservations"
-              element={
-                <ModulePlaceholderPage
-                  title="Reservations"
-                  description="Incoming and outgoing reservation requests, stock verification, and atomic holds."
-                  phase="the next frontend phase"
-                />
-              }
-            />
-            <Route
-              path="/lending-agreements"
-              element={
-                <ModulePlaceholderPage
-                  title="Lending Agreements"
-                  description="Replacement-backed lending workflows, risk assessment, and verification."
-                  phase="the next frontend phase"
-                />
-              }
-            />
-            <Route
-              path="/notifications"
-              element={
-                <ModulePlaceholderPage
-                  title="Notifications"
-                  description="Organization-scoped alerts for requests, reservations, lending deadlines, and disputes."
-                  phase="the next frontend phase"
-                />
-              }
-            />
+            <Route path="/reservations" element={<ReservationsPage />} />
+            <Route path="/reservations/:id" element={<ReservationDetailPage />} />
+            <Route path="/lending-agreements" element={<LendingAgreementsPage />} />
+            <Route path="/lending-agreements/:id" element={<LendingAgreementDetailPage />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/system-status" element={<SystemStatusPage />} />
           </Route>
 
