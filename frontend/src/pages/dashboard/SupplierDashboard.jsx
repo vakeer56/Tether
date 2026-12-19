@@ -236,8 +236,13 @@ export function SupplierDashboard() {
             <TableBody>
               {incomingReservations.slice(0, 6).map((res) => (
                 <TableRow key={res._id}>
-                  <TableCell className="font-mono text-xs font-medium text-slate-900">
-                    {res.reservationCode}
+                  <TableCell className="font-mono text-xs font-medium whitespace-nowrap">
+                    <Link
+                      to={`/reservations/${res._id}`}
+                      className="text-amber-700 hover:underline font-semibold"
+                    >
+                      {res.reservationCode}
+                    </Link>
                   </TableCell>
                   <TableCell className="font-mono text-xs text-slate-600">
                     {res.requestCode || '—'}
@@ -295,8 +300,13 @@ export function SupplierDashboard() {
               <TableBody>
                 {agreements.slice(0, 6).map((ag) => (
                   <TableRow key={ag._id}>
-                    <TableCell className="font-mono text-xs font-medium text-slate-900 whitespace-nowrap">
-                      {ag.agreementCode}
+                    <TableCell className="font-mono text-xs font-medium whitespace-nowrap">
+                      <Link
+                        to={`/lending-agreements/${ag._id}`}
+                        className="text-amber-700 hover:underline font-semibold"
+                      >
+                        {ag.agreementCode}
+                      </Link>
                     </TableCell>
                     <TableCell className="text-xs text-slate-700 max-w-[160px] truncate">
                       {ag.componentName || '—'}

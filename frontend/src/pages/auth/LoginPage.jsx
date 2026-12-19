@@ -10,7 +10,14 @@ import { useToast } from '../../components/ui/toast.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { getFieldErrors } from '../../lib/utils.js';
 
-const DEMO_ACCOUNTS = [
+const DEV_DEMO_ACCOUNTS = [
+  { role: 'Factory A (Vidarbha CNC)', email: 'ananya@vidarbhacnc.local' },
+  { role: 'Factory B (Nagpur Auto)', email: 'rohan@nagpurauto.local' },
+  { role: 'Dealer (Central Bearings)', email: 'vikram@centralbearings.local' },
+  { role: 'Platform Admin', email: 'admin@tether.local' },
+];
+
+const PHASE7_DEMO_ACCOUNTS = [
   { role: 'Factory A (Borrower)', email: 'factorya@vidarbhacnc.demo.local' },
   { role: 'Factory B (Lender)', email: 'factoryb@nagpurauto.demo.local' },
   { role: 'Spare-Part Dealer', email: 'sales@centralbearings.demo.local' },
@@ -25,6 +32,7 @@ export function LoginPage() {
   const fromPath = location.state?.from?.pathname || '/';
 
   const [form, setForm] = useState({ email: '', password: '' });
+  const [demoSet, setDemoSet] = useState('dev');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
@@ -157,11 +165,33 @@ export function LoginPage() {
       </div>
 
       <div className="mt-5 rounded-md border border-slate-200 bg-slate-50 p-3">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-          Phase 7 Demo Accounts (Click to fill email)
-        </p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Demo Accounts (Click to fill email)
+          </p>
+          <div className="inline-flex rounded border border-slate-200 bg-white p-0.5 text-[10px]">
+            <button
+              type="button"
+              onClick={() => setDemoSet('dev')}
+              className={`rounded px-1.5 py-0.5 font-medium cursor-pointer ${
+                demoSet === 'dev' ? 'bg-slate-900 text-white' : 'text-slate-600'
+              }`}
+            >
+              Dev DB
+            </button>
+            <button
+              type="button"
+              onClick={() => setDemoSet('phase7')}
+              className={`rounded px-1.5 py-0.5 font-medium cursor-pointer ${
+                demoSet === 'phase7' ? 'bg-slate-900 text-white' : 'text-slate-600'
+              }`}
+            >
+              Phase 7 DB
+            </button>
+          </div>
+        </div>
         <div className="mt-2 space-y-1">
-          {DEMO_ACCOUNTS.map((account) => (
+          {(demoSet === 'dev' ? DEV_DEMO_ACCOUNTS : PHASE7_DEMO_ACCOUNTS).map((account) => (
             <button
               key={account.email}
               type="button"

@@ -336,13 +336,21 @@ export function FactoryDashboard() {
             <TableBody>
               {activeRequests.slice(0, 6).map((req) => (
                 <TableRow key={req._id}>
-                  <TableCell className="font-mono text-xs font-medium text-slate-900 whitespace-nowrap">
-                    {req.requestId}
+                  <TableCell className="font-mono text-xs font-medium whitespace-nowrap">
+                    <Link
+                      to={`/emergency-requests/${req._id}`}
+                      className="text-amber-700 hover:underline font-semibold"
+                    >
+                      {req.requestId}
+                    </Link>
                   </TableCell>
                   <TableCell>
-                    <div className="text-xs font-medium text-slate-900">
+                    <Link
+                      to={`/emergency-requests/${req._id}`}
+                      className="text-xs font-medium text-slate-900 hover:text-amber-700 block"
+                    >
                       {req.componentName || 'Component pending identification'}
-                    </div>
+                    </Link>
                     <div className="text-[11px] text-slate-500 truncate max-w-xs">
                       {req.machineName || req.breakdownDescription}
                     </div>

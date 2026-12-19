@@ -55,6 +55,7 @@ export function NotificationsPage() {
         prev.map((n) => (n._id === id ? { ...n, read: true, readAt: new Date().toISOString() } : n))
       );
       setUnreadCount((c) => Math.max(0, c - 1));
+      window.dispatchEvent(new Event('tether:notifications-updated'));
     } catch (err) {
       toast({ variant: 'error', title: 'Update failed', description: err.message });
     }
@@ -64,6 +65,7 @@ export function NotificationsPage() {
     try {
       await markAllNotificationsRead();
       toast({ variant: 'success', title: 'All notifications marked as read' });
+      window.dispatchEvent(new Event('tether:notifications-updated'));
       loadNotifications();
     } catch (err) {
       toast({ variant: 'error', title: 'Update failed', description: err.message });

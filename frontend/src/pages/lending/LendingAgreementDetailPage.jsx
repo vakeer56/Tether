@@ -78,8 +78,8 @@ export function LendingAgreementDetailPage() {
       ]);
       setAgreement(agDoc);
       setHistory(hist);
-      setRisk(riskRes || agDoc.riskAssessment || null);
-      setSafety(safetyRes || agDoc.inventorySafety || null);
+      setRisk(riskRes || agDoc.riskAssessmentSnapshot || null);
+      setSafety(safetyRes || agDoc.inventorySafetySnapshot || null);
       setRepQty(String(agDoc.quantity || 1));
     } catch (err) {
       setError(err);
@@ -146,9 +146,21 @@ export function LendingAgreementDetailPage() {
 
   const deliveries = agreement.replacementDeliveries || [];
 
-  const riskLevel = risk?.riskLevel || risk?.riskCategory || 'unknown';
+  const riskClass = String(risk?.riskClassification || 'UNKNOWN').toUpperCase();
   const riskVariant =
-    riskLevel === 'low' ? 'success' : riskLevel === 'high' ? 'danger' : 'warning';
+    riskClass === 'LOW'
+      ? 'success'
+      : riskClass === 'HIGH' || riskClass === 'CRITICAL'
+        ? 'danger'
+        : 'warning';
+
+  const safetyClass = String(safety?.safetyClassification || 'UNKNOWN').toUpperCase();
+  const safetyVariant =
+    safetyClass === 'SAFE'
+      ? 'success'
+      : safetyClass === 'UNSAFE'
+        ? 'danger'
+        : 'warning';
 
   return (
     <div className="space-y-6">
@@ -356,12 +368,17 @@ export function LendingAgreementDetailPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center justify-between">
+            <CardTitle className="flex items-center justify-between gap-2">
               <span className="flex items-center gap-1.5">
                 <ShieldAlert className="h-4 w-4 text-slate-600" aria-hidden="true" />
                 Explainable Lending Risk
               </span>
-              <Badge variant={riskVariant}>{formatStatusLabel(riskLevel)} Risk</Badge>
+              {risk && (
+                <Badge variant={riskVariant}>
+                  {formatStatusLabel(riskClass)}
+                  {typeof risk.riskScore === 'number' ? ` (${risk.riskScore}/100)` : ''}
+                </Badge>
+              )}
             </CardTitle>
             <CardDescription>Deterministic rules-based borrower risk evaluation.</CardDescription>
           </CardHeader>
@@ -370,21 +387,42 @@ export function LendingAgreementDetailPage() {
               <p className="text-slate-500">Risk assessment unavailable.</p>
             ) : (
               <>
-                {risk.explanation && <p className="text-slate-700">{risk.explanation}</p>}
-                {Array.isArray(risk.factors) && risk.factors.length > 0 && (
+                {risk.dataConfidence && (
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-slate-500">Data confidence</span>
+                    <span className="font-medium text-slate-900">
+                      {formatStatusLabel(risk.dataConfidence)} ({risk.completedAgreementsCount ?? 0} completed)
+                    </span>
+                  </div>
+                )}
+                {Array.isArray(risk.positiveFactors) && risk.positiveFactors.length > 0 && (
                   <ul className="space-y-1 border-t border-slate-100 pt-2">
-                    {risk.factors.map((f, i) => (
-                      <li key={i} className="text-[11px] text-slate-600">
-                        • <strong>{f.label || f.factor}:</strong> {f.detail || f.impact}
+                    {risk.positiveFactors.map((f, i) => (
+                      <li key={`pos-${i}`} className="text-[11px] text-emerald-800">
+                        • {f.description} ({f.impact})
                       </li>
                     ))}
                   </ul>
                 )}
-                {Array.isArray(risk.precautions) && risk.precautions.length > 0 && (
-                  <div className="rounded bg-slate-50 p-2 text-[11px] text-slate-600">
-                    <span className="font-semibold text-slate-700">Suggested precautions: </span>
-                    {risk.precautions.join(' ')}
+                {Array.isArray(risk.negativeFactors) && risk.negativeFactors.length > 0 && (
+                  <ul className="space-y-1 border-t border-slate-100 pt-2">
+                    {risk.negativeFactors.map((f, i) => (
+                      <li key={`neg-${i}`} className="text-[11px] text-amber-900">
+                        • {f.description} (+{f.impact})
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {Array.isArray(risk.recommendedSafeguards) && risk.recommendedSafeguards.length > 0 && (
+                  <div className="rounded bg-slate-50 border border-slate-200 p-2 text-[11px] text-slate-700 space-y-1">
+                    <span className="font-semibold text-slate-800 block">Recommended Safeguards:</span>
+                    {risk.recommendedSafeguards.map((s, idx) => (
+                      <p key={idx}>• {s}</p>
+                    ))}
                   </div>
+                )}
+                {risk.heuristicNotice && (
+                  <p className="text-[10px] text-slate-500 italic">{risk.heuristicNotice}</p>
                 )}
               </>
             )}
@@ -393,9 +431,12 @@ export function LendingAgreementDetailPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 text-slate-600" aria-hidden="true" />
-              Lender Inventory Safety
+            <CardTitle className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5">
+                <ShieldCheck className="h-4 w-4 text-slate-600" aria-hidden="true" />
+                Lender Inventory Safety
+              </span>
+              {safety && <Badge variant={safetyVariant}>{formatStatusLabel(safetyClass)}</Badge>}
             </CardTitle>
             <CardDescription>Checks lender safety stock before dispatch.</CardDescription>
           </CardHeader>
@@ -404,17 +445,16 @@ export function LendingAgreementDetailPage() {
               <p className="text-slate-500">Safety evaluation unavailable.</p>
             ) : (
               <>
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-600">Safety status</span>
-                  <Badge variant={safety.safeToLend === false ? 'danger' : 'success'}>
-                    {safety.status || (safety.safeToLend === false ? 'Warning' : 'Safe')}
-                  </Badge>
-                </div>
-                {safety.remainingAvailableAfterLend !== undefined && (
+                {safety.blocksActivation && (
+                  <div className="rounded border border-red-200 bg-red-50 px-2.5 py-1.5 text-[11px] font-medium text-red-800">
+                    Activation blocked by hard safety stock limit.
+                  </div>
+                )}
+                {safety.projectedUnreservedAfterDispatch !== undefined && (
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-600">Remaining after lend</span>
+                    <span className="text-slate-600">Projected unreserved after dispatch</span>
                     <span className="font-semibold text-slate-900">
-                      {safety.remainingAvailableAfterLend}
+                      {safety.projectedUnreservedAfterDispatch}
                     </span>
                   </div>
                 )}
@@ -424,7 +464,12 @@ export function LendingAgreementDetailPage() {
                     <span className="font-semibold text-slate-900">{safety.minimumSafetyStock}</span>
                   </div>
                 )}
-                {safety.explanation && <p className="text-[11px] text-slate-500">{safety.explanation}</p>}
+                {safety.explanation && <p className="text-[11px] text-slate-600">{safety.explanation}</p>}
+                {safety.recommendedAction && (
+                  <p className="rounded bg-slate-50 border border-slate-200 p-2 text-[11px] text-slate-700">
+                    {safety.recommendedAction}
+                  </p>
+                )}
               </>
             )}
           </CardContent>
@@ -540,7 +585,11 @@ export function LendingAgreementDetailPage() {
                       <p className="font-medium text-slate-900">
                         {formatStatusLabel(entry.eventType)}
                       </p>
-                      {entry.note && <p className="mt-0.5 text-[11px] text-slate-600">{entry.note}</p>}
+                      {(entry.reason || entry.note) && (
+                        <p className="mt-0.5 text-[11px] text-slate-600">
+                          {entry.reason || entry.note}
+                        </p>
+                      )}
                     </div>
                     <span className="text-[11px] text-slate-500 whitespace-nowrap">
                       {formatDateTime(entry.timestamp)}

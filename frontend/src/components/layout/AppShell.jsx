@@ -135,17 +135,23 @@ export function AppShell() {
       return;
     }
     let active = true;
-    fetchNotifications({ unreadOnly: true, limit: 1 })
-      .then((res) => {
-        if (active && typeof res?.unreadCount === 'number') {
-          setUnreadCount(res.unreadCount);
-        }
-      })
-      .catch(() => {
-        // Silently ignore badge fetch errors so navigation remains responsive
-      });
+    const refreshBadge = () => {
+      fetchNotifications({ unreadOnly: true, limit: 1 })
+        .then((res) => {
+          if (active && typeof res?.unreadCount === 'number') {
+            setUnreadCount(res.unreadCount);
+          }
+        })
+        .catch(() => {
+          // Silently ignore badge fetch errors so navigation remains responsive
+        });
+    };
+
+    refreshBadge();
+    window.addEventListener('tether:notifications-updated', refreshBadge);
     return () => {
       active = false;
+      window.removeEventListener('tether:notifications-updated', refreshBadge);
     };
   }, [user, organization]);
 
